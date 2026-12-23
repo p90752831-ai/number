@@ -78,7 +78,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   return (
     <form
       onSubmit={submit}
-      className="mx-auto mt-6 flex max-w-sm flex-col gap-4"
+      className="entry mx-auto mt-6 flex max-w-md flex-col gap-4"
     >
       <h1 className="text-4xl font-bold tracking-tight">
         {reg ? t('auth.title_register') : t('auth.title_login')}

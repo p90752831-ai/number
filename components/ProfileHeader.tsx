@@ -10,7 +10,7 @@ export default function ProfileHeader({ p, links, followers, following, actions,
   const { t, tn } = getT()
   const community = p.kind === 'community'
   return (
-    <section className="flex flex-col items-start gap-4">
+    <section className="identity flex flex-col items-start gap-4">
       <Avatar url={p.avatar_url} size={96} />
       <div>
         {community && <p className="mb-1 text-sm font-medium text-acc">{t('community.badge')}</p>}

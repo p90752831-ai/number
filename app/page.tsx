@@ -1,5 +1,5 @@
 import Hub from '@/components/Hub'
-import { Pass, Neighbours } from '@/components/Pass'
+import { Showcase, Neighbours } from '@/components/Pass'
 import Link from 'next/link'
 import SearchForm from '@/components/SearchForm'
 import CopyNumber from '@/components/CopyNumber'
@@ -104,43 +104,28 @@ export default async function Home() {
     )
   }
   return (
-    <div className="flex flex-col gap-20">
-      <section className="rise grid items-center gap-10 lg:grid-cols-2 py-8">
+    <div className="welcome rise">
+      <section className="intro">
         <div>
-          <h1 className=" text-4xl font-bold leading-[1.1] tracking-tight md:text-6xl">
-            {t('home.title1')}
-            <br />
-            {t('home.title2')}
-          </h1>
-          <p className="mt-5 max-w-lg text-lg text-mut">{t('home.sub')}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/register" className="btn-p">
-              {t('home.get_number')}
-            </Link>
-            <Link href="/login" className="btn-s">
-              {t('nav.login')}
-            </Link>
-          </div>
+          <h1>{lang==='ru'?'Твой профиль.':'Your profile.'}<br/><span>{lang==='ru'?'Один номер.':'One number.'}</span></h1>
+          <p>{lang==='ru'?'Собери фото, ссылки и записи в одном профиле. Чтобы друзья тебя нашли, просто назови свой номер.':'Keep photos, links and posts in one profile. Give friends your number so they can find you.'}</p>
+          <Link className="btn-p" href="/register">{t('home.get_number')} <span aria-hidden="true">↗</span></Link>
         </div>
-        <Pass n={728} demo />
+        <Showcase />
       </section>
-      <section className="grid max-w-4xl gap-10 md:grid-cols-[1fr_1.2fr] md:items-center">
-        <div>
-          <h2 className="mb-4 text-xl font-bold">{t('home.find')}</h2>
-          <SearchForm />
-        </div>
-        <ol className="flex flex-col gap-6">
-          {[1, 2, 3].map((n) => (
-            <li key={n} className="flex gap-4">
-              <span className="num w-8 text-3xl text-acc">{n}</span>
-              <div>
-                <h3 className="text-lg font-bold">{t(`home.step${n}_t`)}</h3>
-                <p className="text-mut">{t(`home.step${n}_d`)}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+      <section className="finder">
+        <div><h2>{t('home.find')}</h2><p>{lang==='ru'?'Введи номер без решётки':'Enter the digits without the # sign'}</p></div>
+        <SearchForm />
       </section>
+      <ol className="steps">
+        {[1,2,3].map((n,i)=><li key={n}>
+          <div aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d={['M10 3L6 21M18 3L14 21M4 9H21M3 15H20','M9 15l6-6M11 6l2-2a5 5 0 017 7l-2 2M13 18l-2 2a5 5 0 01-7-7l2-2','M15 20v-1a6 6 0 00-12 0v1M9 11a4 4 0 100-8 4 4 0 000 8M18 7v6M15 10h6'][i]}/>
+          </svg></div>
+          <h3>{(lang==='ru'?['Получи номер','Поделись профилем','Будь на связи']:['Get a number','Share your profile','Stay connected'])[i]}</h3>
+          <p>{(lang==='ru'?['После регистрации тебе достанется уникальный номер.','Отправь ссылку или покажи друзьям свой QR-код.','Подписывайся на друзей и читай их записи в ленте.']:['Registration gives you a unique number.','Send a link or show friends your QR code.','Follow friends and read their posts in your feed.'])[i]}</p>
+        </li>)}
+      </ol>
     </div>
   )
 }

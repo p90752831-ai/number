@@ -51,15 +51,9 @@ export function Pass({
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        {Array.from({ length: 36 }, (_, i) => (
-          <ellipse
-            key={i}
-            cx={456 + i * 3}
-            cy={175 - i * 2}
-            rx={205 - i * 3}
-            ry={270 - i * 4}
-            transform={'rotate(' + (i * 2 - 30) + ' 456 175)'}
-          />
+        {Array.from({length:76},(_,i)=>(
+          <path key={i} d={`M ${140+i*4} 440 C ${165+i*4} ${165-i*2}, ${560+i*2} ${460-i*4}, ${490+i*3} -80`}
+            style={{strokeWidth:1+i/52,opacity:.32+.58*Math.sin(Math.PI*i/75)}}/>
         ))}
       </svg>
       <div className="flex items-center justify-between">
@@ -128,4 +122,17 @@ export function Neighbours({ n }: { n: number }) {
       </div>
     </div>
   )
+}
+
+export function Showcase(){
+  const ru=useI18n().lang==='ru'
+  const [skin,select]=useState(0)
+  return <div className="showcase">
+    <div className="stack"><Pass n={728} skin={skin} demo /></div>
+    <div className="swatches">
+      {ru?'Цвет карточки':'Card colour'}
+      {(ru?['Ирис','Графит','Коралл']:['Iris','Graphite','Coral']).map((name,i)=>
+        <button type="button" key={name} title={name} aria-label={name} aria-pressed={i===skin} onClick={()=>select(i)}/>)}
+    </div>
+  </div>
 }
