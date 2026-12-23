@@ -8,7 +8,7 @@ import type { Person, Profile } from '@/lib/types'
 
 export default async function FollowListPage({ number, kind }: { number: string; kind: 'followers' | 'following' }) {
   const { t } = getT()
-  if (!/^\d{1,6}$/.test(number)) notFound()
+  if (!(/^[1-9]\d{0,9}$/.test(number) && Number(number)<=2147483647)) notFound()
   const sb = createClient()
   const { data } = await sb.from('profiles').select('*').eq('number', parseInt(number, 10)).maybeSingle()
   const p = data as Profile | null

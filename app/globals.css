@@ -51,3 +51,24 @@ input:not([type='checkbox']):not([type='radio']):focus-visible, textarea:focus-v
   .pill { @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-4 py-2 text-sm font-medium transition hover:border-mut; }
   .num { @apply font-num font-bold leading-none tracking-tight; }
 }
+
+/* NUMBER / printed passes */
+.passport{container-type:inline-size;position:relative;isolation:isolate;overflow:hidden;border-radius:26px;aspect-ratio:1.88;display:flex;flex-direction:column;justify-content:space-between;padding:5%;color:white;background:radial-gradient(ellipse at 92% 120%,#fbbafa,transparent 58%),linear-gradient(120deg,#17133d,#5234df 60%,#8559ea);box-shadow:0 18px 36px -24px #4433cb99}
+.passport.skin1{background:linear-gradient(125deg,#090e19,#263448 70%,#5f7768)}
+.passport.skin2{background:linear-gradient(125deg,#481833,#ad3142 66%,#ff9353)}
+.passport svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#ffffff63;stroke-width:.8;z-index:-1}
+.passport>div,.passport footer{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:clamp(11px,3cqw,16px)}
+.passport b{letter-spacing:.18em}
+.passport>div span{border:1px solid #ffffff50;border-radius:50px;padding:.25em .8em;background:#100e384d}
+.grade3>div span,.grade4>div span{color:#281940;background:#ffe599}
+.passport i{display:inline-block;font-style:normal;animation:reveal .7s cubic-bezier(.15,.83,.2,1) both}
+.passport footer span{overflow-wrap:anywhere;font-size:11px}
+.passport em{width:20%;height:4cqw;background:repeating-linear-gradient(90deg,white 0 1px,transparent 1px 3px,white 3px 6px,transparent 6px 8px,white 8px 10px,transparent 10px 15px)}
+@keyframes reveal{from{opacity:0;transform:translateY(.32em) rotate(5deg);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+.card{border:1px solid rgb(var(--line))}
+.btn-p{box-shadow:0 7px 20px -10px rgb(var(--acc)/.65)}
+@media(max-width:440px){.passport{border-radius:19px;aspect-ratio:1.65}.passport em{width:16%}}
+
+@media (prefers-reduced-motion:no-preference){.passport:hover svg{transform:scale(1.055) rotate(3deg)}.passport svg{transition:transform .65s ease}}
+
+@media(max-width:480px){header nav a[href="/register"]{display:none}header .num{font-size:1rem}main .rise h1{font-size:clamp(28px,8.6vw,36px)}.rise.grid{gap:2rem;padding-top:.75rem}}

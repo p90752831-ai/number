@@ -1,3 +1,5 @@
+import Hub from '@/components/Hub'
+import { Neighbours } from '@/components/Pass'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -14,7 +16,7 @@ import type { Follow, Link as L, Person, Post, Profile } from '@/lib/types'
 
 export default async function PublicProfile({ params }: { params: { number: string } }) {
   const { t } = getT()
-  if (!/^\d{1,6}$/.test(params.number)) notFound()
+  if (!(/^[1-9]\d{0,9}$/.test(params.number) && Number(params.number)<=2147483647)) notFound()
   const num = parseInt(params.number, 10)
   const sb = createClient()
   const { data } = await sb.from('profiles').select('*').eq('number', num).maybeSingle()
@@ -92,6 +94,8 @@ export default async function PublicProfile({ params }: { params: { number: stri
         </details>
       </aside>
       <div className="flex min-w-0 flex-col gap-8">
+        <Hub key={p.id} id={p.id} n={num} own={own} logged={!!user} community={community} />
+        <Neighbours n={num} />
         {!hidden && <PhotoGallery initial={photos} userId={p.id} />}
         {canPost && <Composer me={p.id} />}
         {hidden
