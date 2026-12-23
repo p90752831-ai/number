@@ -35,7 +35,7 @@ const ru: D = {
   'home.step3_t': 'Подпишитесь друг на друга', 'home.step3_d': 'Следите за записями, ведите стену и прячьте ссылки от посторонних.',
 
   'search.title': 'Найти по номеру', 'search.aria': 'Номер', 'search.go': 'Найти', 'search.busy': 'Ищем…',
-  'search.err': 'Введите номер: от 1 до 2147483647.', 'search.none': 'Этот номер пока не занят.',
+  'search.err': 'Введите номер: от 0 до 2147483647.', 'search.none': 'Этот номер пока не занят.',
 
   'kind.telegram': 'Telegram', 'kind.instagram': 'Instagram', 'kind.vk': 'VK', 'kind.website': 'Сайт', 'kind.other': 'Другое',
   'link.followers_only': 'Только подписчикам',
@@ -122,7 +122,7 @@ const en: D = {
   'home.step3_t': 'Follow each other', 'home.step3_d': 'Follow posts, keep your own wall and hide links from strangers.',
 
   'search.title': 'Find by number', 'search.aria': 'Number', 'search.go': 'Find', 'search.busy': 'Searching…',
-  'search.err': 'Enter a number: 1 to 2147483647.', 'search.none': 'This number is not taken yet.',
+  'search.err': 'Enter a number: 0 to 2147483647.', 'search.none': 'This number is not taken yet.',
 
   'kind.telegram': 'Telegram', 'kind.instagram': 'Instagram', 'kind.vk': 'VK', 'kind.website': 'Website', 'kind.other': 'Other',
   'link.followers_only': 'Followers only',

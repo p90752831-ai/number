@@ -12,7 +12,7 @@ export default function SearchForm({ value = '' }: { value?: string }) {
   const [pending, start] = useTransition()
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!(/^[1-9]\d{0,9}$/.test(v) && Number(v)<=2147483647)) return setErr(t('search.err'))
+    if (!(/^(?:0|[1-9]\d{0,9})$/.test(v) && Number(v)<=2147483647)) return setErr(t('search.err'))
     setErr('')
     start(() => router.push(`/search?n=${v}`))
   }

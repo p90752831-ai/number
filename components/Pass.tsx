@@ -108,7 +108,7 @@ export function Neighbours({ n }: { n: number }) {
       <h2 className="mb-3 text-xl font-bold">{ru ? 'Соседи' : 'Neighbours'}</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {nums.map((x, i) =>
-          x > 0 && x !== n && nums.indexOf(x) === i && x <= 2147483647 ? (
+          x >= 0 && x !== n && nums.indexOf(x) === i && x <= 2147483647 ? (
             <Link
               key={x}
               className="rounded-2xl border border-line bg-card p-4 hover:border-acc"

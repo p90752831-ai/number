@@ -37,7 +37,7 @@ export default async function Home() {
     return (
       <div className="mx-auto flex max-w-3xl flex-col gap-12">
         <section>
-          {mine && <Hub key={user.id} id={user.id} n={mine} own logged />}
+          {mine !== null && <Hub key={user.id} id={user.id} n={mine} own logged />}
           <div className="mt-5 flex flex-wrap gap-2">
             {mine !== null && <CopyNumber number={mine} />}
             <Link href="/dashboard" className="btn-s">
@@ -48,8 +48,8 @@ export default async function Home() {
             </Link>
           </div>
         </section>
-        {mine && <Neighbours n={mine} />}
-        {discovery?.daily && (
+        {mine !== null && <Neighbours n={mine} />}
+        {discovery?.daily != null && (
           <Link
             className="card flex justify-between"
             href={'/' + discovery.daily}

@@ -16,7 +16,7 @@ import type { Follow, Link as L, Person, Post, Profile } from '@/lib/types'
 
 export default async function PublicProfile({ params }: { params: { number: string } }) {
   const { t } = getT()
-  if (!(/^[1-9]\d{0,9}$/.test(params.number) && Number(params.number)<=2147483647)) notFound()
+  if (!(/^(?:0|[1-9]\d{0,9})$/.test(params.number) && Number(params.number)<=2147483647)) notFound()
   const num = parseInt(params.number, 10)
   const sb = createClient()
   const { data } = await sb.from('profiles').select('*').eq('number', num).maybeSingle()

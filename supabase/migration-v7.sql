@@ -3,7 +3,7 @@ begin;
 create schema if not exists number_internal;
 revoke all on schema number_internal from public, anon, authenticated;
 alter table public.profiles drop constraint if exists profiles_number_check;
-alter table public.profiles add constraint profiles_number_check check(number>0);
+alter table public.profiles add constraint profiles_number_check check(number>=0);
 create table if not exists number_internal.pool(n integer primary key, priority double precision default random());
 create index if not exists next_number on number_internal.pool(priority,n);
 create table if not exists number_internal.cursor_state(singleton boolean primary key check(singleton), last_n bigint not null);
@@ -51,11 +51,14 @@ create table if not exists number_internal.events(
   kind text not null, body text not null default '' check(length(body)<=500),
   stamp timestamptz not null default now()
 );
+alter table number_internal.pool enable row level security;
+alter table number_internal.cursor_state enable row level security;
+alter table number_internal.events enable row level security;
 create index if not exists inbox on number_internal.events(recipient,kind,stamp desc);
 create unique index if not exists single_action on number_internal.events(actor,recipient,kind) where kind in ('heart','block','status','skin','report','offer');
 create index if not exists sent on number_internal.events(actor,stamp desc);
 create or replace function public.number_hub(target uuid, action text default 'read', payload text default '') returns jsonb
-language plpgsql security definer set search_path=pg_catalog,number_internal as $$
+language plpgsql security definer set search_path=pg_catalog,number_internal,pg_temp as $$
 declare me uuid:=auth.uid(); blocked boolean; mine boolean:=me=target; secret boolean; result jsonb;
 begin
   select is_private into secret from public.profiles where id=target;

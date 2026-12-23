@@ -45,7 +45,7 @@ export default function CommunityManage({ c, admins, isOwner }: { c: Profile; ad
   }
   async function addAdmin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!(/^[1-9]\d{0,9}$/.test(target) && Number(target)<=2147483647)) return setMsg({ ok: false, t: t('search.err') })
+    if (!(/^(?:0|[1-9]\d{0,9})$/.test(target) && Number(target)<=2147483647)) return setMsg({ ok: false, t: t('search.err') })
     const { error } = await sb.rpc('add_community_admin', { cid: c.id, target: parseInt(target, 10) })
     if (error) return setMsg({ ok: false, t: error.message.includes('not found') ? t('manage.err_person') : error.message })
     setTarget(''); setMsg({ ok: true, t: t('manage.admin_added') }); router.refresh()
