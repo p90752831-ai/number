@@ -44,7 +44,7 @@ export default function Hub({
   const [busy, wait] = useState(false)
   const [msg, say] = useState('')
   const [body, edit] = useState('')
-  const [mode, choose] = useState('message')
+  const mode = 'report'
   useEffect(() => {
     let live = true
     createClient()
@@ -149,9 +149,9 @@ export default function Hub({
                   <details className="card">
                     <summary className="cursor-pointer font-bold">
                       {l('Входящие и оформление', 'Inbox & style')} ·{' '}
-                      {data.inbox?.length || 0}
+                      {data.inbox?.filter(x=>x.kind!=='message').length || 0}
                     </summary>
-                    {data.inbox?.map((x) => (
+                    {data.inbox?.filter(x=>x.kind!=='message').map((x) => (
                       <div
                         key={x.id}
                         className="py-3 border-b border-line break-words"
@@ -230,7 +230,7 @@ export default function Hub({
                   !community && (
                     <details className="card">
                       <summary className="cursor-pointer font-bold">
-                        {l('Написать или обменяться', 'Message or swap')}
+                        {l('Подарки, обмен и жалобы', 'Gifts, swaps and reports')}
                       </summary>
                       <div className="flex gap-2 my-3 flex-wrap">
                         {['🌻', '💎', '🪐'].map((g) => (
@@ -254,20 +254,7 @@ export default function Hub({
                             : l('Предложить обмен', 'Offer swap')}
                         </button>
                       </div>
-                      <select
-                        className="inp"
-                        value={mode}
-                        onChange={(e) => {
-                          choose(e.target.value)
-                          edit('')
-                        }}
-                      >
-                        {['message', 'report'].map((k) => (
-                          <option key={k} value={k}>
-                            {names[k]}
-                          </option>
-                        ))}
-                      </select>
+                      <p className="text-sm text-mut">{names.report}</p>
                       <textarea
                         className="inp my-2"
                         aria-label={names[mode]}

@@ -4,13 +4,13 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { KINDS } from '@/lib/links'
 import type { Link, LinkKind, Profile } from '@/lib/types'
+import PhotoPicker from './PhotoPicker'
 import Avatar from './Avatar'
 import LogoutButton from './LogoutButton'
 import ThemeToggle from './ThemeToggle'
 import LangToggle from './LangToggle'
 import { useI18n } from './I18nProvider'
 
-const TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 export default function EditForm({ profile, initialLinks }: { profile: Profile; initialLinks: Link[] }) {
   const { t } = useI18n()
@@ -25,17 +25,15 @@ export default function EditForm({ profile, initialLinks }: { profile: Profile; 
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
   const upd = (i: number, patch: Partial<Link>) => setLinks(links.map((l, j) => (j === i ? { ...l, ...patch } : l)))
 
-  async function upload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    if (!TYPES.includes(file.type)) return setMsg({ ok: false, t: t('photo.err_type') })
-    if (file.size > 2 * 1024 * 1024) return setMsg({ ok: false, t: t('photo.err_size', { mb: 2 }) })
-    setMsg({ ok: true, t: t('common.loading') })
-    const path = `${profile.id}/avatar-${Date.now()}.${file.type.split('/')[1]}`
-    const { error } = await sb.storage.from('avatars').upload(path, file, { contentType: file.type })
-    if (error) return setMsg({ ok: false, t: t('photo.err_upload', { m: error.message }) })
-    setAvatar(sb.storage.from('avatars').getPublicUrl(path).data.publicUrl)
-    setMsg({ ok: true, t: t('edit.photo_ready') })
+  async function upload(url:string){
+    const file=await (await fetch(url)).blob()
+    const path=profile.id+'/avatar-'+crypto.randomUUID()+'.jpg'
+    const {error}=await sb.storage.from('avatars').upload(path,file,{contentType:'image/jpeg'})
+    if(error)throw error
+    const avatar_url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl
+    const saved=await sb.from('profiles').update({avatar_url}).eq('id',profile.id).select('id').single()
+    if(saved.error){await sb.storage.from('avatars').remove([path]);throw saved.error}
+    setAvatar(avatar_url);router.refresh()
   }
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setMsg(null); setBusy(true)
@@ -54,9 +52,9 @@ export default function EditForm({ profile, initialLinks }: { profile: Profile; 
   return (
     <form onSubmit={save} className="mx-auto flex max-w-xl flex-col gap-6">
       <h1 className="text-3xl font-bold tracking-tight">{t('edit.title')} <span className="num text-acc">#{profile.number}</span></h1>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <Avatar url={avatar} size={80} />
-        <label className="btn-s cursor-pointer">{t('edit.upload')}<input type="file" accept={TYPES.join(',')} onChange={upload} className="hidden" /></label>
+        <PhotoPicker avatar label={t('edit.upload')} onPhoto={upload}/>
       </div>
       <label className="flex flex-col gap-1 text-sm text-mut">{t('edit.name')}
         <input className="inp" value={name} maxLength={60} onChange={e => setName(e.target.value)} placeholder={t('edit.name_ph')} />

@@ -14,7 +14,7 @@ export default async function Requests() {
   const sb = createClient()
   const { data: { user } } = await sb.auth.getUser()
   if (!user) redirect('/login')
-  const { data } = await sb.from('follows').select('*').eq('status', 'pending').or(`follower.eq.${user.id},following.eq.${user.id}`).order('created_at', { ascending: false })
+  const { data } = await sb.from('follows').select('*').eq('relation_type','person').eq('status', 'pending').or(`follower.eq.${user.id},following.eq.${user.id}`).order('created_at', { ascending: false })
   const rows = (data ?? []) as Follow[]
   const otherOf = (f: Follow) => (f.follower === user.id ? f.following : f.follower)
   const ids = Array.from(new Set(rows.map(otherOf)))

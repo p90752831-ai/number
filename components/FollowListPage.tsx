@@ -7,7 +7,7 @@ import Icon from './Icon'
 import type { Person, Profile } from '@/lib/types'
 
 export default async function FollowListPage({ number, kind }: { number: string; kind: 'followers' | 'following' }) {
-  const { t } = getT()
+  const { t,lang } = getT()
   if (!(/^(?:0|[1-9]\d{0,9})$/.test(number) && Number(number)<=2147483647)) notFound()
   const sb = createClient()
   const { data } = await sb.from('profiles').select('*').eq('number', parseInt(number, 10)).maybeSingle()
@@ -33,7 +33,7 @@ export default async function FollowListPage({ number, kind }: { number: string;
   return (
     <div className="mx-auto max-w-xl">
       <Link href={`/${p.number}`} className="mb-6 inline-flex items-center gap-1 text-sm text-mut hover:text-fg"><Icon n="back" size={16} /><span className="num text-acc">#{p.number}</span> {p.name}</Link>
-      <h1 className="mb-6 text-3xl font-bold tracking-tight">{kind === 'followers' ? t('lists.followers') : t('lists.following')}</h1>
+      <h1 className="mb-6 text-3xl font-bold tracking-tight">{p.kind==='community'?(lang==='ru'?'Участники':'Members'):kind === 'followers' ? t('lists.followers') : t('lists.following')}</h1>
       {allowed
         ? <FollowListView uid={p.id} kind={kind} initial={initial} canRemove={own || isAdmin} />
         : <p className="flex items-center justify-center gap-2 py-10 text-mut"><Icon n="lock" size={18} />{t('lists.locked')}</p>}

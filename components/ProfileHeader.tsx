@@ -7,7 +7,7 @@ import CopyNumber from './CopyNumber'
 import Icon from './Icon'
 
 export default function ProfileHeader({ p, links, followers, following, actions, admins }: { p: Profile; links: L[]; followers: number; following: number; actions: React.ReactNode; admins?: Person[] }) {
-  const { t, tn } = getT()
+  const { t, tn,lang } = getT()
   const community = p.kind === 'community'
   return (
     <section className="identity flex flex-col items-start gap-4">
@@ -24,7 +24,7 @@ export default function ProfileHeader({ p, links, followers, following, actions,
       <p className="max-w-sm text-mut">{p.bio || t(community ? 'community.no_bio' : 'profile.no_bio')}</p>
       <div className="flex gap-6">
         <Link href={`/${p.number}/followers`} className="group flex items-baseline gap-1.5 rounded-lg">
-          <b className="num text-xl group-hover:text-acc">{followers}</b><span className="text-sm text-mut">{tn('profile.followers', followers)}</span>
+          <b className="num text-xl group-hover:text-acc">{followers}</b><span className="text-sm text-mut">{community?(lang==='ru'?'Участники':'Members'):tn('profile.followers', followers)}</span>
         </Link>
         {!community && (
           <Link href={`/${p.number}/following`} className="group flex items-baseline gap-1.5 rounded-lg">

@@ -1,4 +1,6 @@
 const P: Record<string, React.ReactNode> = {
+  chat:<path d="M5 17a8 8 0 0 1-2-5 9 9 0 1 1 9 9 10 10 0 0 1-4-1l-5 1zM8 10h8M8 14h5"/>,
+  group:<><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 5a4 4 0 0 1 0 7M18 15a6 6 0 0 1 4 6"/></>,
   feed: <path d="M4 6h16M4 12h16M4 18h10" />,
   search: <><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></>,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></>,

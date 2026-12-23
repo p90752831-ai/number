@@ -1,3 +1,4 @@
+import Stories from '@/components/Stories'
 import Hub from '@/components/Hub'
 import { Showcase, Neighbours } from '@/components/Pass'
 import Link from 'next/link'
@@ -26,6 +27,8 @@ export default async function Home() {
       .select('community_id')
       .eq('user_id', user.id)
     const cids = (ms ?? []).map((m: { community_id: string }) => m.community_id)
+    const {data:joined}=await sb.from('follows').select('following').eq('follower',user.id).eq('relation_type','community').eq('status','accepted')
+    for(const row of joined||[])if(!cids.includes(row.following))cids.push(row.following)
     const { data: cs } = cids.length
       ? await sb
           .from('profiles')
@@ -35,7 +38,8 @@ export default async function Home() {
     const { data: discovery } = await sb.rpc('number_discovery')
     const communities = (cs ?? []) as Person[]
     return (
-      <div className="mx-auto flex max-w-3xl flex-col gap-12">
+      <div className="mx-auto flex max-w-3xl flex-col gap-6">
+        <Stories me={user.id}/>
         <section>
           {mine !== null && <Hub key={user.id} id={user.id} n={mine} own logged />}
           <div className="mt-5 flex flex-wrap gap-2">
@@ -74,7 +78,7 @@ export default async function Home() {
         </section>
         <section>
           <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="text-xl font-bold">{t('home.communities')}</h2>
+            <h2 className="text-xl font-bold"><Link href="/communities">{t('nav.groups')} ↗</Link></h2>
             <Link href="/communities/new" className="btn-s !px-4 !py-2 text-sm">
               {t('nav.create_community')}
             </Link>

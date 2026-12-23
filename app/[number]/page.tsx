@@ -1,3 +1,4 @@
+import Stories from '@/components/Stories'
 import Hub from '@/components/Hub'
 import { Neighbours } from '@/components/Pass'
 import Link from 'next/link'
@@ -15,7 +16,7 @@ import { PAGE } from '@/lib/const'
 import type { Follow, Link as L, Person, Post, Profile } from '@/lib/types'
 
 export default async function PublicProfile({ params }: { params: { number: string } }) {
-  const { t } = getT()
+  const { t,lang } = getT()
   if (!(/^(?:0|[1-9]\d{0,9})$/.test(params.number) && Number(params.number)<=2147483647)) notFound()
   const num = parseInt(params.number, 10)
   const sb = createClient()
@@ -58,7 +59,7 @@ export default async function PublicProfile({ params }: { params: { number: stri
     theirs = rows.find(f => f.follower === p.id) ?? null
   }
   if (own) {
-    const { data: pend } = await sb.from('follows').select('follower').eq('status', 'pending').or(`follower.eq.${p.id},following.eq.${p.id}`)
+    const { data: pend } = await sb.from('follows').select('follower').eq('relation_type','person').eq('status', 'pending').or(`follower.eq.${p.id},following.eq.${p.id}`)
     const rows = (pend ?? []) as { follower: string }[]
     incoming = rows.filter(r => r.follower !== p.id).length
     sent = rows.length - incoming
@@ -78,15 +79,16 @@ export default async function PublicProfile({ params }: { params: { number: stri
   const actions = (
     <div className="flex flex-wrap items-center gap-2">
       {!user && <Link href="/login" className="btn-p">{t('profile.login_to_follow')}</Link>}
+      {user&&!own&&!community&&<Link className="btn-p" href={'/messages?to='+p.id}>{lang==='ru'?'Написать':'Message'}</Link>}
       {own && <Link href="/profile/edit" className="btn-s">{t('profile.edit')}</Link>}
       {own && (incoming > 0 || sent > 0) && <Link href="/follows" className="btn-s">{t('profile.requests')}{incoming > 0 ? ` (${incoming})` : ''}</Link>}
       {isAdmin && <Link href={`/${p.number}/manage`} className="btn-s">{t('community.manage')}</Link>}
-      {user && !own && !isAdmin && <FollowButton me={user.id} other={p.id} mine={mine} theirs={theirs} canRemove={!community} />}
+      {user && !own && !isAdmin && <FollowButton community={community} me={user.id} other={p.id} mine={mine} theirs={theirs} canRemove={!community} />}
     </div>
   )
   return (
     <div className="grid gap-10 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-14">
-      <aside className="flex flex-col gap-6 lg:sticky lg:top-10 lg:self-start">
+      <aside className="flex flex-col gap-6 lg:self-start">
         <ProfileHeader p={p} links={(ls ?? []) as L[]} followers={Number(cnt?.followers ?? 0)} following={Number(cnt?.following ?? 0)} actions={actions} admins={admins} />
         <details>
           <summary className="cursor-pointer text-sm text-mut hover:text-fg">{t('profile.qr')}</summary>
@@ -94,6 +96,7 @@ export default async function PublicProfile({ params }: { params: { number: stri
         </details>
       </aside>
       <div className="flex min-w-0 flex-col gap-8">
+        {user&&!community&&<Stories key={'story'+p.id} me={user.id} owner={p.id}/>}
         <Hub key={p.id} id={p.id} n={num} own={own} logged={!!user} community={community} />
         <Neighbours n={num} />
         {!hidden && <PhotoGallery initial={photos} userId={p.id} />}

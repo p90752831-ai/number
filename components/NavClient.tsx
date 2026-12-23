@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import {createClient} from '@/lib/supabase/client'
 import Icon from './Icon'
 import LogoutButton from './LogoutButton'
 import ThemeToggle from './ThemeToggle'
@@ -13,12 +14,28 @@ export default function NavClient({ number }: { number: number | null }) {
   const path = usePathname()
   const [open, setOpen] = useState(false)
   const me = number !== null ? `/${number}` : '/dashboard'
+  const [unread,count]=useState(0)
+  useEffect(()=>{
+    let live=true
+    const update=async()=>{
+      if(document.hidden)return
+      const {data}=await createClient().rpc('number_chats')
+      if(live&&data)count(data.reduce((sum:number,c:{unread:number})=>sum+c.unread,0))
+    }
+    update()
+    const timer=setInterval(update,20000)
+    window.addEventListener('focus',update)
+    return()=>{live=false;clearInterval(timer);window.removeEventListener('focus',update)}
+  },[path])
+  const badge=(href:string)=>href==='/messages'&&unread>0?<span className="badge9">{unread>99?'99+':unread}</span>:null
   const main = [
     { href: '/feed', k: 'nav.feed', icon: 'feed' },
-    { href: '/search', k: 'nav.search', icon: 'search' },
+    { href: '/messages', k: 'nav.messages', icon: 'chat' },
+    { href: '/communities', k: 'nav.groups', icon: 'group' },
     { href: me, k: 'nav.profile', icon: 'user' },
   ]
   const extra = [
+    { href: '/search', k: 'nav.search', icon: 'search' },
     { href: '/dashboard', k: 'nav.mynumber', icon: 'hash' },
     { href: '/communities/new', k: 'nav.create_community', icon: 'plus' },
     { href: '/profile/edit', k: 'nav.settings', icon: 'settings' },
@@ -43,7 +60,7 @@ export default function NavClient({ number }: { number: number | null }) {
         <nav className="flex flex-col gap-1">
           {[...main, ...extra].map(i => (
             <Link key={i.href} href={i.href} title={t(i.k)} aria-current={cur(i.href)} className={cls(i.href)}>
-              <Icon n={i.icon} /><span className="lbl">{t(i.k)}</span>
+              <span className="relative"><Icon n={i.icon} />{badge(i.href)}</span><span className="lbl">{t(i.k)}</span>
             </Link>
           ))}
         </nav>
@@ -56,13 +73,14 @@ export default function NavClient({ number }: { number: number | null }) {
 
       <header className="fixed inset-x-0 top-0 z-20 flex h-14 items-center border-b border-line bg-bg/90 px-5 backdrop-blur md:hidden" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <Link href="/" className="num text-xl" aria-label={t('nav.home_aria')}>Number<span className="text-acc">#</span></Link>
+        <Link aria-label={t('nav.search')} href="/search"><Icon n="search"/></Link>
       </header>
       {open && <button aria-label={t('nav.close')} className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={() => setOpen(false)} />}
-      <div className="fixed inset-x-0 bottom-0 z-40 md:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <div className="bottom9 fixed inset-x-0 bottom-0 z-40 md:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         {open && (
           <div id="more-sheet" role="dialog" aria-label={t('nav.menu')} className="mx-3 mb-2 flex flex-col gap-1 rounded-3xl border border-line bg-card p-3 shadow-xl">
             {extra.map(i => (
-              <Link key={i.href} href={i.href} aria-current={cur(i.href)} className={`${cls(i.href)} !m-0 !w-full`}><Icon n={i.icon} />{t(i.k)}</Link>
+              <Link key={i.href} href={i.href} aria-current={cur(i.href)} className={`${cls(i.href)} !m-0 !w-full`}><span className="relative"><Icon n={i.icon} />{badge(i.href)}</span>{t(i.k)}</Link>
             ))}
             <div className="flex items-center justify-between gap-2 px-3 py-2"><span className="text-sm text-mut">{t('theme.label')}</span><ThemeToggle variant="segment" /></div>
             <div className="flex items-center justify-between gap-2 px-3 py-2"><span className="text-sm text-mut">{t('lang.label')}</span><LangToggle variant="segment" /></div>
@@ -72,7 +90,7 @@ export default function NavClient({ number }: { number: number | null }) {
         <nav className="flex border-t border-line bg-bg/95 backdrop-blur" aria-label={t('nav.aria')}>
           {main.map(i => (
             <Link key={i.href} href={i.href} aria-current={cur(i.href)} className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${path === i.href ? 'text-acc' : 'text-mut'}`}>
-              <Icon n={i.icon} />{t(i.k)}
+              <span className="relative"><Icon n={i.icon} />{badge(i.href)}</span>{t(i.k)}
             </Link>
           ))}
           <button type="button" aria-expanded={open} aria-controls="more-sheet" onClick={() => setOpen(!open)}
