@@ -133,28 +133,8 @@ begin
  'invites',(select count(*) from number_internal.club where invited_by=me),
  'events',(select jsonb_agg(q) from (select e.id,e.kind,e.body,e.stamp,e.stamp>c.inbox_at fresh,case when e.kind<>'question' then p.number end as num from number_internal.events e join public.profiles p on p.id=e.actor
  where e.recipient=me and e.kind in ('question','gift','follow','heart','offer','message') and number_internal.can_contact(me,e.actor) order by e.id desc limit 60) q),
- 'leaders',(select jsonb_agg(q) from (select p.number,p.name,count(e.id) likes,(select count(*) from public.posts w where w.user_id=p.id and w.created_at>now()-interval '7 days') activity,case when p.number::text ~ '^([0-9])\1{2,} from public.profiles p left join number_internal.events e on e.recipient=p.id and e.kind='heart'
+ 'leaders',(select jsonb_agg(q) from (select p.number,p.name,count(e.id) likes,(select count(*) from public.posts w where w.user_id=p.id and w.created_at>now()-interval '7 days') activity,case when p.number::text ~ '^([0-9])\1{2,}$' or p.number::text ~ '^[1-9]0{3,}$' or (length(p.number::text)>=4 and position(p.number::text in '123456789')>0) then 5 when p.number<100 then 4 when p.number<1000 then 3 when p.number<10000 then 2 else 1 end rarity from public.profiles p left join number_internal.events e on e.recipient=p.id and e.kind='heart'
  where p.kind='person' and not p.is_private group by p.id order by count(e.id) desc,p.number limit 500) q))
- into result from number_internal.club c where c.id=me;
- return result;
-end $$;
-revoke all on function public.number_club(text,uuid,text),public.can_read_clip(text),public.post_clip(text,text),public.expired_clips(),public.add_community_admin(uuid,integer) from public,anon;
-grant execute on function public.number_club(text,uuid,text),public.can_read_clip(text),public.post_clip(text,text),public.expired_clips(),public.add_community_admin(uuid,integer) to authenticated;
-grant execute on function public.number_style(uuid) to authenticated,anon;
-notify pgrst,'reload schema';
-commit;
- or p.number::text ~ '^[1-9]0{3,} from public.profiles p left join number_internal.events e on e.recipient=p.id and e.kind='heart'
- where p.kind='person' and not p.is_private group by p.id order by count(e.id) desc,p.number limit 20) q))
- into result from number_internal.club c where c.id=me;
- return result;
-end $$;
-revoke all on function public.number_club(text,uuid,text),public.can_read_clip(text),public.post_clip(text,text),public.expired_clips(),public.add_community_admin(uuid,integer) from public,anon;
-grant execute on function public.number_club(text,uuid,text),public.can_read_clip(text),public.post_clip(text,text),public.expired_clips(),public.add_community_admin(uuid,integer) to authenticated;
-grant execute on function public.number_style(uuid) to authenticated,anon;
-notify pgrst,'reload schema';
-commit;
- or (length(p.number::text)>=4 and position(p.number::text in '123456789')>0) then 5 when p.number<100 then 4 when p.number<1000 then 3 when p.number<10000 then 2 else 1 end rarity from public.profiles p left join number_internal.events e on e.recipient=p.id and e.kind='heart'
- where p.kind='person' and not p.is_private group by p.id order by count(e.id) desc,p.number limit 20) q))
  into result from number_internal.club c where c.id=me;
  return result;
 end $$;
