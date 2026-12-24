@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useState,useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -11,7 +11,7 @@ const TYPES = ['image/jpeg', 'image/png', 'image/webp']
 type Admin = Person & { role: 'owner' | 'admin' }
 
 export default function CommunityManage({ c, admins, isOwner }: { c: Profile; admins: Admin[]; isOwner: boolean }) {
-  const { t } = useI18n()
+  const { t,lang } = useI18n()
   const sb = createClient()
   const router = useRouter()
   const [name, setName] = useState(c.name ?? '')
@@ -19,6 +19,15 @@ export default function CommunityManage({ c, admins, isOwner }: { c: Profile; ad
   const [isPrivate, setIsPrivate] = useState(c.is_private)
   const [avatar, setAvatar] = useState<string | null>(c.avatar_url)
   const [target, setTarget] = useState('')
+  const [people,setPeople]=useState<Person[]>([])
+  const [filter,search]=useState('')
+  useEffect(()=>{
+    let live=true
+    const handle=setTimeout(()=>{sb.rpc('follow_list',{uid:c.id,kind:'followers',q:filter.trim().replace(/^#/,''),lim:50,off:0}).then(({data})=>{
+      if(live)setPeople((data||[]).filter((x:Person)=>!admins.some(a=>a.id===x.id)))
+    })},150)
+    return()=>{live=false;clearTimeout(handle)}
+  },[filter,c.id,admins])
   const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
@@ -47,7 +56,7 @@ export default function CommunityManage({ c, admins, isOwner }: { c: Profile; ad
     e.preventDefault()
     if (!(/^(?:0|[1-9]\d{0,9})$/.test(target) && Number(target)<=2147483647)) return setMsg({ ok: false, t: t('search.err') })
     const { error } = await sb.rpc('add_community_admin', { cid: c.id, target: parseInt(target, 10) })
-    if (error) return setMsg({ ok: false, t: error.message.includes('not found') ? t('manage.err_person') : error.message })
+    if(error)return setMsg({ok:false,t:lang==='ru'?'Назначать можно только действующих участников':'Only current members can be promoted'})
     setTarget(''); setMsg({ ok: true, t: t('manage.admin_added') }); router.refresh()
   }
   async function removeAdmin(id: string) {
@@ -81,7 +90,7 @@ export default function CommunityManage({ c, admins, isOwner }: { c: Profile; ad
         <h2 className="mb-3 text-xl font-bold">{t('community.admins')}</h2>
         <ul>
           {admins.map(a => (
-            <li key={a.id} className="flex items-center gap-3 border-t border-line py-3">
+            <li key={a.id} className="flex flex-wrap items-center gap-3 border-t border-line py-3">
               <Link href={`/${a.number}`} className="flex min-w-0 flex-1 items-center gap-3"><Avatar url={a.avatar_url} size={40} />
                 <span className="min-w-0"><span className="block truncate font-semibold">{a.name || t('common.no_name')}</span><span className="num text-sm text-acc">#{a.number}</span></span></Link>
               <span className="text-sm text-mut">{a.role === 'owner' ? t('manage.owner') : t('manage.admin')}</span>
@@ -89,12 +98,15 @@ export default function CommunityManage({ c, admins, isOwner }: { c: Profile; ad
             </li>
           ))}
         </ul>
-        {isOwner && (
-          <form onSubmit={addAdmin} className="mt-3 flex gap-2">
-            <input className="inp" inputMode="numeric" maxLength={10} value={target} onChange={e => setTarget(e.target.value.replace(/\D/g, ''))} placeholder={t('manage.add_ph')} aria-label={t('manage.add_ph')} />
-            <button className="btn-s shrink-0">{t('manage.add')}</button>
-          </form>
-        )}
+        <form onSubmit={addAdmin} className="mt-4 grid gap-2 min-w-0">
+          <label>{lang==='ru'?'Назначить из участников':'Promote a member'}</label>
+          <input className="inp" placeholder={lang==='ru'?'Поиск по имени или номеру':'Search name or number'} value={filter} onChange={e=>{search(e.target.value);setTarget('')}}/>
+          <select className="inp w-full min-w-0" aria-label={t('community.admins')} value={target} onChange={e=>setTarget(e.target.value)}>
+            <option value="">{people.length?(lang==='ru'?'Выбери участника':'Select member'):(lang==='ru'?'Нет подходящих участников':'No eligible members')}</option>
+            {people.map(p=><option key={p.id} value={p.number}>#{p.number} {p.name}</option>)}
+          </select>
+          <button className="btn-s" disabled={!people.some(x=>String(x.number)===target)}>{lang==='ru'?'Назначить администратором':'Make admin'}</button>
+        </form>
       </section>
 
       {isOwner && (

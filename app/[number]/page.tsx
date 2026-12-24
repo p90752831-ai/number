@@ -1,3 +1,4 @@
+import {Ask} from '@/components/Club'
 import Stories from '@/components/Stories'
 import Hub from '@/components/Hub'
 import { Neighbours } from '@/components/Pass'
@@ -88,7 +89,7 @@ export default async function PublicProfile({ params }: { params: { number: stri
   )
   return (
     <div className="grid gap-10 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-14">
-      <aside className="flex flex-col gap-6 lg:self-start">
+      <aside className="min-w-0 flex flex-col gap-6 lg:self-start">
         <ProfileHeader p={p} links={(ls ?? []) as L[]} followers={Number(cnt?.followers ?? 0)} following={Number(cnt?.following ?? 0)} actions={actions} admins={admins} />
         <details>
           <summary className="cursor-pointer text-sm text-mut hover:text-fg">{t('profile.qr')}</summary>
@@ -98,6 +99,7 @@ export default async function PublicProfile({ params }: { params: { number: stri
       <div className="flex min-w-0 flex-col gap-8">
         {user&&!community&&<Stories key={'story'+p.id} me={user.id} owner={p.id}/>}
         <Hub key={p.id} id={p.id} n={num} own={own} logged={!!user} community={community} />
+        {user&&!own&&!community&&!hidden&&<Ask id={p.id}/>}
         <Neighbours n={num} />
         {!hidden && <PhotoGallery initial={photos} userId={p.id} />}
         {canPost && <Composer me={p.id} />}

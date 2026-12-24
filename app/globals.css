@@ -257,3 +257,51 @@ body:has(dialog[open]){overflow:hidden}
 .storyTools{background:linear-gradient(#000c,#0007 60%,transparent);text-shadow:0 1px 5px #111}
 .viewer9 .storyPreview p{padding-inline:39px}
 @media(max-width:375px){.identity .num.text-3xl{font-size:17px}.groups9 .row9 .pill{padding-inline:9px}}
+
+/* NUMBER 10 */
+.checks10{display:inline-block;width:14px;height:10px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.toast10{position:fixed;right:18px;top:66px;display:flex;align-items:center;gap:12px;padding:16px 21px;z-index:60;border-radius:20px;background:rgb(var(--acc));color:rgb(var(--accfg));box-shadow:0 10px 40px #19123939}
+.navlink .lbl{white-space:normal;line-height:1.18;font-size:14px}
+.navlink>span.relative{flex-shrink:0}
+a[href="/communities/new"]{white-space:normal;max-width:100%;text-align:center;line-height:1.25}
+.groups9>div:first-child{min-width:0}
+.storyPreview,.viewer9 .storyPreview{display:flex;align-items:center;justify-content:center;container-type:inline-size}
+.storyPreview video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#090913}
+.storyPreview p,.viewer9 .storyPreview p,.editor9 .storyPreview p,.storyPreview:has(img) p:not(:empty){
+ box-sizing:border-box;position:relative;inset:auto;max-height:none;overflow:visible;display:block;width:100%;flex:none;padding:0 10%;font-size:6cqw;line-height:1.23;word-break:break-word;white-space:normal;overflow-wrap:anywhere;text-align:center
+}
+.storyPreview:is(:has(img),:has(video)) p:not(:empty){position:absolute;bottom:0;padding:14% 10% 7%;background:linear-gradient(transparent,#000d);font-size:4.7cqw;pointer-events:none}
+.storyPreview:has(video) p:not(:empty){bottom:16%;padding:5%;background:#0009}
+.storyEditor10 .storyPreview{height:auto;width:min(100%,24dvh);max-height:none}
+.storyEditor10 textarea{height:74px;resize:none}
+.storyEditor10 .btn-s{padding:10px 14px;font-size:14px}
+.storyEditor10 .hint{padding:4px 0 12px}
+.viewer9 .storyPreview:not(:has(img,video)) p{padding:0 13%;font-size:5.7cqw}
+@media(max-width:480px){.groups9>div:first-child a[href="/communities/new"]{width:100%}.storyEditor10{padding:14px}.storyEditor10 .btn-s{padding:9px 12px}}
+.passport.grade1{border:2px solid #8ccaff}
+.passport.grade2{border:2px solid #c7a6ff}
+.passport.grade3{border:2px solid #ffd783}
+.passport.grade4{border:2px solid #aaffeb}
+.passport.grade3:after,.passport.grade4:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#fff3 50%,transparent 65%);animation:shine10 7s infinite}
+@keyframes shine10{0%,55%{transform:translateX(-110%)}90%,100%{transform:translateX(110%)}}
+.passport.frame1{background:linear-gradient(115deg,#113e4a,#21827b,#84ba92)}
+.passport.frame2{background:linear-gradient(115deg,#2c163d,#a54771,#e5a56a)}
+.passport.frame3{background:radial-gradient(ellipse at 86% 30%,#bb9655,transparent 60%),linear-gradient(110deg,#161725,#513e29);border:2px solid #ecc577}
+.club10 h2{font-size:21px;font-weight:700;letter-spacing:-.03em}
+.club10 .row9{padding-inline:0;border-bottom:1px solid rgb(var(--line));flex-wrap:wrap}
+.club10 .row9:last-child{border:0}
+.club10 button[aria-pressed=true]{border-color:rgb(var(--acc));color:rgb(var(--acc))}
+
+body:has(.frame1){--acc:28 115 98}
+body:has(.frame2){--acc:154 57 90}
+body:has(.frame3){--acc:130 85 23}
+[data-theme=dark] body:has(.frame1){--acc:119 214 181}
+[data-theme=dark] body:has(.frame2){--acc:247 157 185}
+[data-theme=dark] body:has(.frame3){--acc:236 197 119}
+.identity:has(~*){max-width:100%}
+body:has(.frame1,.frame2,.frame3) .identity{border-top:6px solid rgb(var(--acc))}
+body:has(.frame1,.frame2,.frame3) .identity>img{outline:3px solid rgb(var(--acc));outline-offset:3px}
+
+@media (min-width:768px) and (max-width:1199px){.side:not(:hover):not(:focus-within) .lbl{white-space:nowrap}}
+
+.side .navlink{min-height:44px;height:auto;padding-block:10px}.side .navlink>.lbl{min-width:0;white-space:normal;overflow-wrap:anywhere}.side nav{flex-shrink:0}.side:not(:hover):not(:focus-within) .navlink>.lbl{min-width:126px}

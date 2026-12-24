@@ -6,7 +6,7 @@ const ru: D = {
   'time.now': 'только что',
 
   'nav.aria': 'Основная навигация', 'nav.home_aria': 'Number# — на главную', 'nav.close': 'Закрыть меню', 'nav.menu': 'Меню', 'nav.more': 'Ещё',
-  'nav.messages':'Сообщения','nav.groups':'Сообщества','nav.feed': 'Лента', 'nav.search': 'Поиск', 'nav.profile': 'Профиль', 'nav.mynumber': 'Мой номер', 'nav.settings': 'Настройки',
+  'nav.club':'Уведомления и бонусы','nav.messages':'Сообщения','nav.groups':'Сообщества','nav.feed': 'Лента', 'nav.search': 'Поиск', 'nav.profile': 'Профиль', 'nav.mynumber': 'Мой номер', 'nav.settings': 'Настройки',
   'nav.create_community': 'Создать сообщество', 'nav.login': 'Войти', 'nav.register': 'Регистрация', 'nav.logout': 'Выйти',
   'theme.label': 'Оформление', 'theme.light': 'Светлая', 'theme.dark': 'Тёмная', 'theme.to_dark': 'Тёмная тема', 'theme.to_light': 'Светлая тема',
   'lang.label': 'Язык', 'lang.switch': 'Сменить язык',
@@ -93,7 +93,7 @@ const en: D = {
   'time.now': 'just now',
 
   'nav.aria': 'Main navigation', 'nav.home_aria': 'Number# — home', 'nav.close': 'Close menu', 'nav.menu': 'Menu', 'nav.more': 'More',
-  'nav.messages':'Messages','nav.groups':'Communities','nav.feed': 'Feed', 'nav.search': 'Search', 'nav.profile': 'Profile', 'nav.mynumber': 'My number', 'nav.settings': 'Settings',
+  'nav.club':'Alerts & rewards','nav.messages':'Messages','nav.groups':'Communities','nav.feed': 'Feed', 'nav.search': 'Search', 'nav.profile': 'Profile', 'nav.mynumber': 'My number', 'nav.settings': 'Settings',
   'nav.create_community': 'Create a community', 'nav.login': 'Log in', 'nav.register': 'Sign up', 'nav.logout': 'Log out',
   'theme.label': 'Appearance', 'theme.light': 'Light', 'theme.dark': 'Dark', 'theme.to_dark': 'Dark theme', 'theme.to_light': 'Light theme',
   'lang.label': 'Language', 'lang.switch': 'Change language',

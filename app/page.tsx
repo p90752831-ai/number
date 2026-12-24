@@ -39,7 +39,7 @@ export default async function Home() {
     const communities = (cs ?? []) as Person[]
     return (
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
-        <Stories me={user.id}/>
+        <Stories me={user.id}/><Link className="pill self-start" href="/club">✦ {t("nav.club")} ↗</Link>
         <section>
           {mine !== null && <Hub key={user.id} id={user.id} n={mine} own logged />}
           <div className="mt-5 flex flex-wrap gap-2">
@@ -77,7 +77,7 @@ export default async function Home() {
           <SearchForm />
         </section>
         <section>
-          <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-bold"><Link href="/communities">{t('nav.groups')} ↗</Link></h2>
             <Link href="/communities/new" className="btn-s !px-4 !py-2 text-sm">
               {t('nav.create_community')}

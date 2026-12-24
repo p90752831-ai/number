@@ -6,11 +6,11 @@ import { useI18n } from './I18nProvider'
 export function Pass({
   n,
   demo = false,
-  skin = 0,
+  skin = 0, frame=0,
 }: {
   n: number
   demo?: boolean
-  skin?: number
+  skin?: number;frame?:number
 }) {
   const ru = useI18n().lang === 'ru'
   const [notice, setNotice] = useState('')
@@ -45,7 +45,7 @@ export function Pass({
     }
   }
   return (
-    <article className={'passport skin' + skin + ' grade' + grade}>
+    <article className={'passport skin' + skin + ' grade' + grade+' frame'+frame}>
       <svg
         viewBox="0 0 640 360"
         preserveAspectRatio="xMidYMid slice"

@@ -40,6 +40,8 @@ export default function Hub({
 }) {
   const ru = useI18n().lang === 'ru'
   const l = (a: string, b: string) => (ru ? a : b)
+  const [frame,setFrame]=useState(0)
+  useEffect(()=>{createClient().rpc('number_style',{who:id}).then(({data})=>setFrame(Number(data||0)))},[id])
   const [data, set] = useState<Data>()
   const [busy, wait] = useState(false)
   const [msg, say] = useState('')
@@ -115,7 +117,7 @@ export default function Hub({
   }
   return (
     <section className="space-y-4 min-w-0">
-      <Pass n={n} skin={Number(data?.skin || 0)} />
+      <Pass frame={frame} n={n} skin={Number(data?.skin || 0)} />
       {data?.status && <p className="break-words text-xl">{data.status}</p>}
       {data && (
         <fieldset disabled={busy} className="space-y-4 min-w-0">

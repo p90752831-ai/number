@@ -59,7 +59,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       ? await sb.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: location.origin + '/auth/callback' },
+          options: { data:{number_invite:new URLSearchParams(location.search).get('invite')},emailRedirectTo: location.origin + '/auth/callback' },
         })
       : await sb.auth.signInWithPassword({ email, password })
     setBusy(false)

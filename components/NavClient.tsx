@@ -10,23 +10,38 @@ import LangToggle from './LangToggle'
 import { useI18n } from './I18nProvider'
 
 export default function NavClient({ number }: { number: number | null }) {
-  const { t } = useI18n()
+  const { t,lang } = useI18n()
   const path = usePathname()
   const [open, setOpen] = useState(false)
   const me = number !== null ? `/${number}` : '/dashboard'
   const [unread,count]=useState(0)
+  const [toast,popup]=useState('')
   useEffect(()=>{
-    let live=true
+    const sb=createClient()
+    let live=true,last=-1,sequence=0,channel:ReturnType<typeof sb.channel>|undefined,hide:ReturnType<typeof setTimeout>
     const update=async()=>{
-      if(document.hidden)return
-      const {data}=await createClient().rpc('number_chats')
-      if(live&&data)count(data.reduce((sum:number,c:{unread:number})=>sum+c.unread,0))
+      const key=++sequence
+      const {data}=await sb.rpc('number_chats')
+      if(!live||key!==sequence||!data)return
+      const total=data.reduce((sum:number,c:{unread:number})=>sum+c.unread,0)
+      if(last>=0&&total>last){
+        const chat=data.find((x:{unread:number})=>x.unread>0)
+        if(chat&&!location.search.includes(chat.id)){
+          popup(chat.id);clearTimeout(hide);hide=setTimeout(()=>popup(''),5200)
+        }
+      }
+      last=total;count(total)
     }
+    const refresh=()=>{update();window.dispatchEvent(new Event('number-refresh'))}
     update()
-    const timer=setInterval(update,20000)
-    window.addEventListener('focus',update)
-    return()=>{live=false;clearInterval(timer);window.removeEventListener('focus',update)}
-  },[path])
+    sb.auth.getUser().then(({data:{user}})=>{
+      if(!live||!user)return
+      channel=sb.channel('number-inbox-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'number_signal',filter:'uid=eq.'+user.id},refresh).subscribe(status=>{if(status==='SUBSCRIBED')refresh()})
+    })
+    const timer=setInterval(()=>{if(!document.hidden)update()},5000)
+    window.addEventListener('focus',refresh)
+    return()=>{live=false;clearTimeout(hide);clearInterval(timer);window.removeEventListener('focus',refresh);if(channel)sb.removeChannel(channel)}
+  },[])
   const badge=(href:string)=>href==='/messages'&&unread>0?<span className="badge9">{unread>99?'99+':unread}</span>:null
   const main = [
     { href: '/feed', k: 'nav.feed', icon: 'feed' },
@@ -37,7 +52,8 @@ export default function NavClient({ number }: { number: number | null }) {
   const extra = [
     { href: '/search', k: 'nav.search', icon: 'search' },
     { href: '/dashboard', k: 'nav.mynumber', icon: 'hash' },
-    { href: '/communities/new', k: 'nav.create_community', icon: 'plus' },
+    { href: '/club', k: 'nav.club', icon: 'hash' },
+    {href:'/communities/new',k:'nav.create_community',icon:'plus'},
     { href: '/profile/edit', k: 'nav.settings', icon: 'settings' },
   ]
   useEffect(() => { setOpen(false) }, [path])
@@ -52,6 +68,7 @@ export default function NavClient({ number }: { number: number | null }) {
 
   return (
     <>
+      {toast&&<Link className="toast10" role="status" onClick={()=>popup('')} href={'/messages?to='+toast}><Icon n="chat"/>{lang==='ru'?'Новое сообщение':'New message'} ↗</Link>}
       <aside className="side fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-bg md:flex" aria-label={t('nav.aria')}>
         <Link href="/" aria-label={t('nav.home_aria')} className="relative flex h-20 items-center px-[26px]">
           <span className="num logo-short text-2xl text-acc">#</span>

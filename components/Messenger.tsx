@@ -49,9 +49,10 @@ export default function Messenger({peer,me}:{peer:Person|null;me:string}){
   }
   refresh.current=poll
   void poll()
+  window.addEventListener('number-refresh',poll)
   const timer=setInterval(poll,4000)
   document.addEventListener('visibilitychange',poll)
-  return ()=>{live=false;clearInterval(timer);document.removeEventListener('visibilitychange',poll)}
+  return ()=>{live=false;window.removeEventListener('number-refresh',poll);clearInterval(timer);document.removeEventListener('visibilitychange',poll)}
  },[peer?.id])
  useEffect(()=>{const el=box.current;if(el&&bottom.current)el.scrollTop=el.scrollHeight},[lines])
  async function send(){
@@ -106,7 +107,7 @@ export default function Messenger({peer,me}:{peer:Person|null;me:string}){
     {!loading&&!lines.length&&ready&&<p className="hint">{l('Здесь пока нет сообщений. Напиши первым!','Say hello!')}</p>}
     {lines.map((x,i)=><div key={x.id}>
      {(!i||new Date(x.stamp).toDateString()!==new Date(lines[i-1].stamp).toDateString())&&<p className="text-center text-xs text-mut my-3">{new Date(x.stamp).toLocaleDateString(ru?'ru':'en')}</p>}
-     <div className={'bubble '+(x.mine?'mine':'')}>{x.body}<small>{time(x.stamp)} {x.mine&&(x.id<=seen?'✓✓':'✓')}</small></div>
+     <div className={'bubble '+(x.mine?'mine':'')}>{x.body}<small>{time(x.stamp)} {x.mine&&<svg className="checks10" viewBox="0 0 16 11" role="img" aria-label={x.id<=seen?l('Прочитано','Read'):l('Отправлено','Sent')}><path d="M1 6l3 3 6-7"/>{x.id<=seen&&<path d="M6.5 7.5L9 9l6-7"/>}</svg>}</small></div>
     </div>)}
    </div>
    {err&&<p className="text-err px-4" role="alert">{err}</p>}
