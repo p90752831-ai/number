@@ -54,6 +54,8 @@ export default function Stories({me,owner}:{me:string;owner?:string}){
   wait(true);say('')
   try{
    if(clip&&!remove){
+    const bytes=Array.from(new Uint8Array(await clip.slice(0,12).arrayBuffer()))
+    if(clip.type==='video/webm'?bytes.slice(0,4).join()!=='26,69,223,163':String.fromCharCode(...bytes.slice(4,8))!=='ftyp')throw Error('video')
      const path=me+'/'+crypto.randomUUID()+'.'+(clip.type==='video/mp4'?'mp4':clip.type==='video/webm'?'webm':'mov')
      const store=sb.storage.from('number-clips')
      const sent=await store.upload(path,clip,{contentType:clip.type})

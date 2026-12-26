@@ -6,8 +6,8 @@ import ThemeToggle from './ThemeToggle'
 import LangToggle from './LangToggle'
 
 export default async function Shell({ children }: { children: React.ReactNode }) {
-  const { t } = getT()
-  const sb = createClient()
+  const { t } = await getT()
+  const sb = await createClient()
   const { data: { user } } = await sb.auth.getUser()
   if (!user) {
     return (

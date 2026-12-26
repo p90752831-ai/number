@@ -10,10 +10,11 @@ import type { Follow, Person, Profile } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
 
-export default async function Manage({ params }: { params: { number: string } }) {
-  const { t } = getT()
+export default async function Manage({params:input}:{params:Promise<{ number: string }>}){
+ const params=await input
+  const { t } = await getT()
   if (!(/^(?:0|[1-9]\d{0,9})$/.test(params.number) && Number(params.number)<=2147483647)) notFound()
-  const sb = createClient()
+  const sb = await createClient()
   const { data: { user } } = await sb.auth.getUser()
   if (!user) redirect('/login')
   const { data } = await sb.from('profiles').select('*').eq('number', parseInt(params.number, 10)).maybeSingle()

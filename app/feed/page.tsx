@@ -10,8 +10,8 @@ import type { Post } from '@/lib/types'
 export const dynamic = 'force-dynamic'
 
 export default async function Feed() {
-  const { t } = getT()
-  const sb = createClient()
+  const { t } = await getT()
+  const sb = await createClient()
   const { data: { user } } = await sb.auth.getUser()
   if (!user) redirect('/login')
   const { data: fs } = await sb.from('follows').select('following').eq('follower', user.id).eq('status', 'accepted')

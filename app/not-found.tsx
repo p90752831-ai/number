@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getT } from '@/lib/i18n-server'
-export default function NotFound() {
-  const { t } = getT()
+export default async function NotFound() {
+  const { t } = await getT()
   return (
     <div className="mt-8 text-center">
       <div className="num text-8xl text-mut">#404</div>

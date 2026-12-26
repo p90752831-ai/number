@@ -6,8 +6,8 @@ import Avatar from './Avatar'
 import CopyNumber from './CopyNumber'
 import Icon from './Icon'
 
-export default function ProfileHeader({ p, links, followers, following, actions, admins }: { p: Profile; links: L[]; followers: number; following: number; actions: React.ReactNode; admins?: Person[] }) {
-  const { t, tn,lang } = getT()
+export default async function ProfileHeader({ p, links, followers, following, actions, admins }: { p: Profile; links: L[]; followers: number; following: number; actions: React.ReactNode; admins?: Person[] }) {
+  const { t, tn,lang } = await getT()
   const community = p.kind === 'community'
   return (
     <section className="identity flex flex-col items-start gap-4">

@@ -7,9 +7,9 @@ import Icon from './Icon'
 import type { Person, Profile } from '@/lib/types'
 
 export default async function FollowListPage({ number, kind }: { number: string; kind: 'followers' | 'following' }) {
-  const { t,lang } = getT()
+  const { t,lang } = await getT()
   if (!(/^(?:0|[1-9]\d{0,9})$/.test(number) && Number(number)<=2147483647)) notFound()
-  const sb = createClient()
+  const sb = await createClient()
   const { data } = await sb.from('profiles').select('*').eq('number', parseInt(number, 10)).maybeSingle()
   const p = data as Profile | null
   if (!p) notFound()

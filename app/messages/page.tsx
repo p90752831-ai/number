@@ -1,8 +1,9 @@
 import {redirect} from 'next/navigation'
 import {createClient} from '@/lib/supabase/server'
 import Messenger from '@/components/Messenger'
-export default async function Messages({searchParams}:{searchParams:{to?:string}}){
- const sb=createClient()
+export default async function Messages({searchParams:input}:{searchParams:Promise<{to?:string}>}){
+ const searchParams=await input
+ const sb= await createClient()
  const {data:{user}}=await sb.auth.getUser()
  if(!user)redirect('/login')
  const to=searchParams.to

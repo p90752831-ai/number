@@ -13,7 +13,15 @@ export async function middleware(req: NextRequest) {
       },
     },
   })
-  await sb.auth.getUser()
+  const {data:{user}}=await sb.auth.getUser()
+  if(user&&!['/security','/auth/callback'].includes(req.nextUrl.pathname)){
+    const {data,error}=await sb.auth.mfa.getAuthenticatorAssuranceLevel()
+    if(error||(data?.nextLevel==='aal2'&&data.currentLevel!=='aal2')){
+      const redirect=NextResponse.redirect(new URL('/security',req.url))
+      res.cookies.getAll().forEach(c=>redirect.cookies.set(c))
+      return redirect
+    }
+  }
   return res
 }
 export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'] }

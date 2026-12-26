@@ -10,8 +10,8 @@ import { getT } from '@/lib/i18n-server'
 import type { Person } from '@/lib/types'
 
 export default async function Home() {
-  const { t, lang } = getT()
-  const sb = createClient()
+  const { t, lang } = await getT()
+  const sb = await createClient()
   const {
     data: { user },
   } = await sb.auth.getUser()

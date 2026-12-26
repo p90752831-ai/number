@@ -10,8 +10,8 @@ export const dynamic = 'force-dynamic'
 
 // Reached from your profile ("Requests"). Follower / following lists live under the counters in the profile.
 export default async function Requests() {
-  const { t } = getT()
-  const sb = createClient()
+  const { t } = await getT()
+  const sb = await createClient()
   const { data: { user } } = await sb.auth.getUser()
   if (!user) redirect('/login')
   const { data } = await sb.from('follows').select('*').eq('relation_type','person').eq('status', 'pending').or(`follower.eq.${user.id},following.eq.${user.id}`).order('created_at', { ascending: false })

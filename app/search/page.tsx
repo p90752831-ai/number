@@ -5,13 +5,14 @@ import SearchForm from '@/components/SearchForm'
 import Avatar from '@/components/Avatar'
 import type { Profile } from '@/lib/types'
 
-export default async function Search({ searchParams }: { searchParams: { n?: string } }) {
-  const { t } = getT()
+export default async function Search({searchParams:input}:{searchParams:Promise<{ n?: string }>}){
+ const searchParams=await input
+  const { t } = await getT()
   const raw = (searchParams.n ?? '').replace(/^#/, '').trim()
   const valid = (/^(?:0|[1-9]\d{0,9})$/.test(raw) && Number(raw)<=2147483647)
   let p: Profile | null = null
   if (valid) {
-    const { data } = await createClient().from('profiles').select('*').eq('number', parseInt(raw, 10)).maybeSingle()
+    const { data } = await (await createClient()).from('profiles').select('*').eq('number', parseInt(raw, 10)).maybeSingle()
     p = data as Profile | null
   }
   return (

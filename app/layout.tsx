@@ -8,8 +8,8 @@ import { translate } from '@/lib/i18n'
 
 const body = Onest({ subsets: ['latin', 'cyrillic'], variable: '--font-body' })
 const num = Unbounded({ subsets: ['latin', 'cyrillic'], variable: '--font-num' })
-export function generateMetadata() {
-  const l = getLang()
+export async function generateMetadata() {
+  const l = await getLang()
   return { title: translate(l, 'app.title'), description: translate(l, 'app.desc') }
 }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' }
@@ -17,8 +17,8 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 // runs before first paint: saved choice, otherwise the device theme (no flash)
 const THEME = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})()`
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const lang = getLang()
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await getLang()
   return (
     <html lang={lang} className={`${body.variable} ${num.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME }} /></head>

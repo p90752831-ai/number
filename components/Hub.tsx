@@ -77,6 +77,14 @@ export default function Hub({
     say('')
     try {
       const sb = createClient()
+      if(action==='accept'||action==='offer'){
+        const {data}=await sb.auth.mfa.listFactors()
+        const factorId=data?.totp[0]?.id
+        if(!factorId){say('Подключите двухфакторную защиту в настройках безопасности');return}
+        const code=prompt('Введите одноразовый код приложения для обмена')
+        if(!code)return
+        if((await sb.auth.mfa.challengeAndVerify({factorId,code})).error){say('Код не принят');return}
+      }
       if (item) {
         const { error } = await sb.rpc('resolve_offer', {
           ticket: item.id,

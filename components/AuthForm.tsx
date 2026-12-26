@@ -1,4 +1,5 @@
 'use client'
+import {Turnstile} from '@marsidev/react-turnstile'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
@@ -32,9 +33,10 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           options: { redirectTo },
         })
       : await sb.auth.resetPasswordForEmail(email, {
-          redirectTo: redirectTo + '?reset=1',
+          captchaToken,redirectTo: redirectTo + '?reset=1',
         })
     setBusy(false)
+    if(!google){token("");reset(x=>x+1)}
     if (error) setMsg({ ok: false, t: t('auth.err_login') })
     else if (!google)
       setMsg({
@@ -44,6 +46,8 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           : 'If registered, check your email. Open the link in this browser.',
       })
   }
+  const site=process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  const [captchaToken,token]=useState(''),[cycle,reset]=useState(0)
   const reg = mode === 'register'
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -51,6 +55,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     setMsg(null)
     if (!/^\S+@\S+\.\S+$/.test(email))
       return setMsg({ ok: false, t: t('auth.err_email') })
+    if(site&&!captchaToken)return setMsg({ok:false,t:"Пройдите проверку"})
     if (password.length < 8)
       return setMsg({ ok: false, t: t('auth.err_password') })
     setBusy(true)
@@ -59,9 +64,10 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       ? await sb.auth.signUp({
           email,
           password,
-          options: { data:{number_invite:new URLSearchParams(location.search).get('invite')},emailRedirectTo: location.origin + '/auth/callback' },
+          options: { captchaToken,data:{number_invite:new URLSearchParams(location.search).get('invite')},emailRedirectTo: location.origin + '/auth/callback' },
         })
-      : await sb.auth.signInWithPassword({ email, password })
+      : await sb.auth.signInWithPassword({ email, password,options:{captchaToken} })
+    token("");reset(x=>x+1)
     setBusy(false)
     if (error)
       return setMsg({
@@ -151,6 +157,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           </>
         )}
       </p>
+      {site&&<Turnstile key={cycle} siteKey={site} onSuccess={token} onExpire={()=>token("")} options={{size:"flexible"}}/>}
     </form>
   )
 }

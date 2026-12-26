@@ -4,11 +4,12 @@ import {getT} from '@/lib/i18n-server'
 import {createClient} from '@/lib/supabase/server'
 import {redirect} from 'next/navigation'
 import type {Person} from '@/lib/types'
-export default async function Communities({searchParams}:{searchParams:{q?:string}}){
- const sb=createClient()
+export default async function Communities({searchParams:input}:{searchParams:Promise<{q?:string}>}){
+ const searchParams=await input
+ const sb= await createClient()
  const {data:{user}}=await sb.auth.getUser()
  if(!user)redirect('/login')
- const {lang,t}=getT(),l=(a:string,b:string)=>lang==='ru'?a:b
+ const {lang,t}=await getT(),l=(a:string,b:string)=>lang==='ru'?a:b
  const q=(searchParams.q||'').trim().slice(0,60)
  const [{data:members},{data:joined}]=await Promise.all([
   sb.from('community_members').select('community_id,role').eq('user_id',user.id),

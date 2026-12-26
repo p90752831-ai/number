@@ -1,4 +1,5 @@
 'use client'
+import PrivateMessage,{type Channel} from './PrivateMessage'
 import Link from 'next/link'
 import {useEffect,useRef,useState} from 'react'
 import {useRouter} from 'next/navigation'
@@ -17,6 +18,8 @@ export default function Messenger({peer,me}:{peer:Person|null;me:string}){
  const [seen,mark]=useState(0),[more,older]=useState(false),[busy,wait]=useState(false)
  const [draft,edit]=useState(''),[search,find]=useState(''),[err,say]=useState(''),[loading,load]=useState(true)
  const refresh=useRef(()=>{}), box=useRef<HTMLDivElement>(null),read=useRef(0), bottom=useRef(true)
+ const [phrase,setPhrase]=useState('')
+ const [chat,setChat]=useState<Channel>()
  const first=useRef(true)
  const [ready,allow]=useState(false)
  const sb=createClient()
@@ -56,13 +59,13 @@ export default function Messenger({peer,me}:{peer:Person|null;me:string}){
  },[peer?.id])
  useEffect(()=>{const el=box.current;if(el&&bottom.current)el.scrollTop=el.scrollHeight},[lines])
  async function send(){
-  if(!peer||!draft.trim()||busy||!ready)return
+  if(!chat||!peer||!draft.trim()||busy||!ready)return
   wait(true);say('')
   try{
-   const {data,error}=await sb.rpc('number_hub',{target:peer.id,action:'message',payload:draft.trim()})
+   const {data,error}=await sb.rpc('number_hub',{target:peer.id,action:'message',payload:await chat.seal(draft.trim())})
    if(error||data?.blocked||data?.private||!data)say(l('Не отправлено. Проверь доступ к профилю или попробуй позже.','Not sent. Check access or try later.'))
    else{edit('');bottom.current=true;refresh.current()}
-  }finally{wait(false);requestAnimationFrame(()=>field.current?.focus())}
+  }catch{say('Не удалось зашифровать или отправить')}finally{wait(false);requestAnimationFrame(()=>field.current?.focus())}
  }
  async function history(){
   if(!peer||!lines.length||busy)return
@@ -94,7 +97,7 @@ export default function Messenger({peer,me}:{peer:Person|null;me:string}){
    {!loading&&!visible.length&&<p className="hint">{l('Введи номер и нажми ↗, чтобы начать диалог.','Enter a number and press ↗ to start a chat.')}</p>}
    {!peer&&err&&<p role="alert">{err}</p>}
    {visible.map(x=><Link className={'row9 '+(x.id===peer?.id?'current':'')} key={x.id} href={'/messages?to='+x.id}>
-    <Avatar url={x.avatar_url} size={44}/><div className="min-w-0 flex-1"><b className="block truncate">{x.name||'#'+x.number}</b><p className="truncate text-mut text-sm">{x.body}</p></div>
+    <Avatar url={x.avatar_url} size={44}/><div className="min-w-0 flex-1"><b className="block truncate">{x.name||'#'+x.number}</b><p className="truncate text-mut text-sm">{x.body.startsWith('N11:')?'🔒 Зашифровано':x.body}</p></div>
     <div className="text-right"><small>{time(x.stamp)}</small>{x.unread>0&&<strong>{x.unread}</strong>}</div>
    </Link>)}
   </aside>
@@ -102,18 +105,19 @@ export default function Messenger({peer,me}:{peer:Person|null;me:string}){
    <div className="row9"><Link className="text-2xl md:hidden" href="/messages" aria-label={l('Назад','Back')}>←</Link>
     <Link className="flex gap-3 items-center min-w-0" href={'/'+peer.number}><Avatar url={peer.avatar_url}/><b className="truncate">{peer.name} #{peer.number}</b></Link>
    </div>
+   <div className="px-4 text-xs break-all">{chat?<details><summary>🔒 Сквозное шифрование</summary>Сверьте отпечаток собеседника по другому каналу с его настройками • {chat.fingerprint}</details>:<div className="flex items-center gap-2 py-2"><input className="inp min-w-0 flex-1" type="password" autoComplete="off" placeholder="Фраза чата · от 16 символов" value={phrase} onChange={e=>setPhrase(e.target.value)}/><button className="btn-s" disabled={busy||phrase.length<16} onClick={async()=>{const p=phrase;setPhrase("");wait(true);say("");try{setChat(await (await import("@/lib/secure-chat")).session(me,peer.id,p))}catch(e){say(e instanceof Error&&/[а-я]/i.test(e.message)?e.message:"Не удалось открыть ключ. Проверьте фразу")}finally{wait(false)}}}>Открыть</button><a href="/security" title="Создать ключ">Ключ</a></div>}</div>
    <div className="history" ref={box} onScroll={e=>{const el=e.currentTarget;bottom.current=el.scrollHeight-el.scrollTop-el.clientHeight<60}}>
     {more&&<button className="pill self-center" onClick={history} disabled={busy}>{l('Показать ещё','Load earlier')}</button>}
     {!loading&&!lines.length&&ready&&<p className="hint">{l('Здесь пока нет сообщений. Напиши первым!','Say hello!')}</p>}
     {lines.map((x,i)=><div key={x.id}>
      {(!i||new Date(x.stamp).toDateString()!==new Date(lines[i-1].stamp).toDateString())&&<p className="text-center text-xs text-mut my-3">{new Date(x.stamp).toLocaleDateString(ru?'ru':'en')}</p>}
-     <div className={'bubble '+(x.mine?'mine':'')}>{x.body}<small>{time(x.stamp)} {x.mine&&<svg className="checks10" viewBox="0 0 16 11" role="img" aria-label={x.id<=seen?l('Прочитано','Read'):l('Отправлено','Sent')}><path d="M1 6l3 3 6-7"/>{x.id<=seen&&<path d="M6.5 7.5L9 9l6-7"/>}</svg>}</small></div>
+     <div className={'bubble '+(x.mine?'mine':'')}><PrivateMessage body={x.body} mine={x.mine} chat={chat}/><small>{time(x.stamp)} {x.mine&&<svg className="checks10" viewBox="0 0 16 11" role="img" aria-label={x.id<=seen?l('Прочитано','Read'):l('Отправлено','Sent')}><path d="M1 6l3 3 6-7"/>{x.id<=seen&&<path d="M6.5 7.5L9 9l6-7"/>}</svg>}</small></div>
     </div>)}
    </div>
    {err&&<p className="text-err px-4" role="alert">{err}</p>}
    <form className="row9" onSubmit={e=>{e.preventDefault();send()}}>
-    <textarea ref={field} rows={2} className="inp min-w-0 resize-none" placeholder={l('Сообщение…','Message…')} value={draft} maxLength={500} readOnly={busy} disabled={!ready} onChange={e=>edit(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send()}}}/>
-    <button className="btn-p !px-4" disabled={busy||!ready||!draft.trim()} aria-label={l('Отправить','Send')}>↑</button>
+    <textarea ref={field} rows={2} className="inp min-w-0 resize-none" placeholder={l('Сообщение…','Message…')} value={draft} maxLength={500} readOnly={busy} disabled={!chat||!ready} onChange={e=>edit(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send()}}}/>
+    <button className="btn-p !px-4" disabled={!chat||busy||!ready||!draft.trim()} aria-label={l('Отправить','Send')}>↑</button>
    </form>
   </section>:<div className="empty9"><span>✉</span><h2>{l('Выбери диалог','Choose a chat')}</h2><p>{l('Или начни новый по номеру профиля','Or start one using a profile number')}</p></div>}
  </div>

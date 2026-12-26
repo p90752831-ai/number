@@ -16,11 +16,12 @@ import Qr from '@/components/Qr'
 import { PAGE } from '@/lib/const'
 import type { Follow, Link as L, Person, Post, Profile } from '@/lib/types'
 
-export default async function PublicProfile({ params }: { params: { number: string } }) {
-  const { t,lang } = getT()
+export default async function PublicProfile({params:input}:{params:Promise<{ number: string }>}){
+ const params=await input
+  const { t,lang } = await getT()
   if (!(/^(?:0|[1-9]\d{0,9})$/.test(params.number) && Number(params.number)<=2147483647)) notFound()
   const num = parseInt(params.number, 10)
-  const sb = createClient()
+  const sb = await createClient()
   const { data } = await sb.from('profiles').select('*').eq('number', num).maybeSingle()
   const p = data as Profile | null
   if (!p) {

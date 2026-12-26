@@ -10,8 +10,8 @@ import type { Profile } from '@/lib/types'
 export const dynamic = 'force-dynamic'
 
 export default async function Dashboard() {
-  const { t, tn } = getT()
-  const sb = createClient()
+  const { t, tn } = await getT()
+  const sb = await createClient()
   const { data: { user } } = await sb.auth.getUser()
   if (!user) redirect('/login')
   const { data, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle()

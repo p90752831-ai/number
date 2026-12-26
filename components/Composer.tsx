@@ -30,6 +30,7 @@ export default function Composer({ me }: { me: string }) {
     setBusy(true); setErr('')
     let image_url: string | null = null
     if (file) {
+      try{const img=await createImageBitmap(file);const ok=img.width*img.height<=24000000;img.close();if(!ok)throw Error()}catch{setBusy(false);return setErr(t('photo.err_type'))}
       const path = `${me}/${crypto.randomUUID()}.${file.type.split('/')[1]}`
       const up = await sb.storage.from('posts').upload(path, file, { contentType: file.type })
       if (up.error) { setBusy(false); return setErr(t('photo.err_upload', { m: up.error.message })) }

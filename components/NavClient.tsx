@@ -15,6 +15,24 @@ export default function NavClient({ number }: { number: number | null }) {
   const [open, setOpen] = useState(false)
   const me = number !== null ? `/${number}` : '/dashboard'
   const [unread,count]=useState(0)
+  const [login,alertLogin]=useState(false)
+  useEffect(()=>{
+    const sb=createClient()
+    let live=true
+    async function check(){
+      if(document.hidden)return
+      const {data}=await sb.rpc('number_devices')
+      if(!live||!Array.isArray(data))return
+      const own=data.find(x=>x.current)
+      if(!own)return
+      const last=data.find(x=>!x.current&&x.started>own.started)
+      alertLogin(!!last&&localStorage.getItem('number-seen-login:'+own.started)!==last.started)
+      if(last&&location.pathname==='/security'){localStorage.setItem('number-seen-login:'+own.started,last.started);alertLogin(false)}
+    }
+    void check();const timer=setInterval(check,60000)
+    window.addEventListener('focus',check)
+    return ()=>{live=false;clearInterval(timer);window.removeEventListener('focus',check)}
+  },[path])
   const [toast,popup]=useState('')
   useEffect(()=>{
     const sb=createClient()
@@ -68,6 +86,7 @@ export default function NavClient({ number }: { number: number | null }) {
 
   return (
     <>
+      {login&&!toast&&<Link className="toast10" href="/security">Новый вход · Проверить сеансы →</Link>}
       {toast&&<Link className="toast10" role="status" onClick={()=>popup('')} href={'/messages?to='+toast}><Icon n="chat"/>{lang==='ru'?'Новое сообщение':'New message'} ↗</Link>}
       <aside className="side fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-bg md:flex" aria-label={t('nav.aria')}>
         <Link href="/" aria-label={t('nav.home_aria')} className="relative flex h-20 items-center px-[26px]">
