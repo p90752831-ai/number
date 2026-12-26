@@ -234,7 +234,7 @@ begin
  return result;
 end $$;
 create extension if not exists pg_cron;
-select cron.schedule('number-expire-stories','*/15 * * *', $job$delete from number_internal.stories where stamp<=now()-interval '24 hours'$job$);
+select cron.schedule('number-expire-stories','*/15 * * * *', $job$delete from number_internal.stories where stamp<=now()-interval '24 hours'$job$);
 create function public.number_cleanup() returns text[] language plpgsql security definer set search_path='' as $$
 begin
  delete from number_internal.stories where stamp<=now()-interval '24 hours';
