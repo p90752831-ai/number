@@ -71,9 +71,9 @@ export default function CommunityManage({ c, admins, isOwner }: { c: Profile; ad
     window.location.href = '/'
   }
   return (
-    <div className="flex flex-col gap-10">
+    <div className="manage12 mx-auto max-w-xl flex flex-col gap-10">
       <form onSubmit={save} className="flex flex-col gap-4">
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <Avatar url={avatar} size={80} />
           <label className="btn-s cursor-pointer">{t('edit.upload')}<input type="file" accept={TYPES.join(',')} onChange={upload} className="hidden" /></label>
         </div>
@@ -100,7 +100,7 @@ export default function CommunityManage({ c, admins, isOwner }: { c: Profile; ad
         </ul>
         <form onSubmit={addAdmin} className="mt-4 grid gap-2 min-w-0">
           <label>{lang==='ru'?'Назначить из участников':'Promote a member'}</label>
-          <input className="inp" placeholder={lang==='ru'?'Поиск по имени или номеру':'Search name or number'} value={filter} onChange={e=>{search(e.target.value);setTarget('')}}/>
+          <input className="inp" placeholder={lang==='ru'?'Поиск по имени или номеру':'Search name or number'} value={filter} onChange={e=>{setPeople([]);search(e.target.value);setTarget('')}}/>
           <select className="inp w-full min-w-0" aria-label={t('community.admins')} value={target} onChange={e=>setTarget(e.target.value)}>
             <option value="">{people.length?(lang==='ru'?'Выбери участника':'Select member'):(lang==='ru'?'Нет подходящих участников':'No eligible members')}</option>
             {people.map(p=><option key={p.id} value={p.number}>#{p.number} {p.name}</option>)}
@@ -113,7 +113,7 @@ export default function CommunityManage({ c, admins, isOwner }: { c: Profile; ad
         <section>
           <h2 className="mb-2 text-xl font-bold text-err">{t('manage.danger')}</h2>
           <p className="mb-3 text-sm text-mut">{t('manage.delete_note', { n: c.number })}</p>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-col sm:flex-row">
             <input className="inp" inputMode="numeric" value={confirm} onChange={e => setConfirm(e.target.value.replace(/\D/g, ''))} placeholder={String(c.number)} aria-label={t('manage.delete_aria')} />
             <button className="btn-s shrink-0 !border-err !text-err" onClick={del}>{t('manage.delete')}</button>
           </div>

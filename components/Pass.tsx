@@ -53,7 +53,7 @@ export function Pass({
       >
         {Array.from({length:76},(_,i)=>(
           <path key={i} d={`M ${140+i*4} 440 C ${165+i*4} ${165-i*2}, ${560+i*2} ${460-i*4}, ${490+i*3} -80`}
-            style={{strokeWidth:1+i/52,opacity:.32+.58*Math.sin(Math.PI*i/75)}}/>
+            strokeWidth={(1+i/52).toFixed(4)} opacity={(.32+.58*Math.sin(Math.PI*i/75)).toFixed(4)}/>
         ))}
       </svg>
       <div className="flex items-center justify-between">

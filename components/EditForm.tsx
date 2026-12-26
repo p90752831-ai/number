@@ -13,7 +13,7 @@ import { useI18n } from './I18nProvider'
 
 
 export default function EditForm({ profile, initialLinks }: { profile: Profile; initialLinks: Link[] }) {
-  const { t } = useI18n()
+  const { t,lang } = useI18n()
   const sb = createClient()
   const router = useRouter()
   const [name, setName] = useState(profile.name ?? '')
@@ -50,8 +50,9 @@ export default function EditForm({ profile, initialLinks }: { profile: Profile; 
     setMsg({ ok: true, t: t('common.saved') }); router.refresh()
   }
   return (
-    <form onSubmit={save} className="mx-auto flex max-w-xl flex-col gap-6">
+    <form onSubmit={save} className="edit12 mx-auto flex max-w-xl flex-col gap-6">
       <h1 className="text-3xl font-bold tracking-tight">{t('edit.title')} <span className="num text-acc">#{profile.number}</span></h1>
+      <a href="/security" className="securityLink12"><span>{lang==='ru'?'Безопасность и конфиденциальность':'Security and privacy'}</span><span aria-hidden="true">→</span></a>
       <div className="flex flex-wrap items-center gap-4">
         <Avatar url={avatar} size={80} />
         <PhotoPicker avatar label={t('edit.upload')} onPhoto={upload}/>

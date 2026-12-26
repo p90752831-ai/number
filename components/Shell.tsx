@@ -28,11 +28,11 @@ export default async function Shell({ children }: { children: React.ReactNode })
   const { data } = await sb.from('profiles').select('number').eq('id', user.id).maybeSingle()
   const number = (data as { number: number } | null)?.number ?? null
   return (
-    <>
+    <div className="mobileShell">
       <NavClient number={number} />
       <main className="px-5 pb-28 pt-20 md:pb-12 md:pl-[104px] md:pr-10 md:pt-10">
         <div className="mx-auto w-full max-w-6xl">{children}</div>
       </main>
-    </>
+    </div>
   )
 }

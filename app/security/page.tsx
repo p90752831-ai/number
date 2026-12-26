@@ -33,7 +33,7 @@ export default function Security(){
  }
  useEffect(()=>{void run(load)},[])
  const btn='btn-s mt-3'
- return <main className="mx-auto max-w-xl space-y-5 pb-20">
+ return <div className="safety12 mx-auto max-w-xl space-y-5"><a className="text-sm text-acc" href="/profile/edit">← Настройки профиля</a>
  <h1 className="text-2xl font-bold">Безопасность и конфиденциальность</h1>
  {msg&&<p role="status" className="sticky top-4 z-10 rounded-xl bg-slate-800 p-3 text-white">{msg}</p>}
  <section className="card rounded-3xl p-5 space-y-3">
@@ -61,7 +61,7 @@ export default function Security(){
  <section className="card rounded-3xl p-5 space-y-3">
  <h2 className="text-lg font-semibold">Ключ переписки</h2>
  <p className="text-sm text-mut">Копия ключа хранится зашифрованной. На новом устройстве введите ту же отдельную фразу. Без неё доступ к переписке восстановить нельзя. Сохраните её в менеджере паролей.</p>
- <input type="password" autoComplete="off" className="inp w-full" placeholder="Отдельная фраза от 16 символов" value={pass} onChange={e=>setPass(e.target.value)}/>
+ <input type="password" autoComplete="off" className="inp w-full" aria-label="Парольная фраза переписки" placeholder="Фраза от 16 символов" value={pass} onChange={e=>setPass(e.target.value)}/>
  <button className={btn} disabled={busy||pass.length<16} onClick={()=>run(async()=>{
  const key=await (await import('@/lib/secure-chat')).unlock(pass,uid)
  setPass('');exists(true);setFinger(key.getFingerprint())
@@ -70,8 +70,8 @@ export default function Security(){
  </section>
  <section className="card rounded-3xl p-5 space-y-3">
  <h2 className="text-lg font-semibold">Сеансы</h2>
- {devices.map((d,i)=><div key={i} className="text-sm break-words"><b>{d.current?'Это устройство':'Другой сеанс'} · {new Date(d.started).toLocaleString('ru')}</b><p className="text-mut">{d.agent}</p></div>)}
- <button className={btn} disabled={busy} onClick={()=>run(async()=>{if((await sb.auth.signOut({scope:'others'})).error)throw Error();await load();say('Другие сеансы завершены. Выданные токены действуют до истечения срока.')})}>Завершить другие сеансы</button>
+ {devices.map((d,i)=><div key={i} className="session12 text-sm break-words"><b>{d.current?'Это устройство':'Другой сеанс'} · {new Date(d.started).toLocaleString('ru')}</b><p className="text-mut">{d.agent||'Неизвестный браузер'}</p></div>)}
+ <button className={btn} disabled={busy||!devices.some(d=>!d.current)} onClick={()=>run(async()=>{if((await sb.auth.signOut({scope:'others'})).error)throw Error();await load();say('Другие сеансы завершены. Выданные токены действуют до истечения срока.')})}>Завершить другие сеансы</button>
  </section></>}
- </main>
+ </div>
 }

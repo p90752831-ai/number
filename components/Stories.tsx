@@ -81,22 +81,22 @@ export default function Stories({me,owner}:{me:string;owner?:string}){
   </div>
   <dialog ref={create} onClose={()=>{block(false);setClip(undefined);pick("");edit("");say("")}} className="editor9 storyEditor10">
    <div className="flex justify-between items-center mb-3"><b>{l('Новая история','New story')}</b><button className="pill" onClick={()=>create.current?.close()}>×</button></div>
-   <div className="storyPreview">{preview&&<video controls playsInline src={preview} onError={()=>{block(true);setClip(undefined);say(l('Браузер не поддерживает это видео','Unsupported video'))}}/>}{photo&&<img src={photo} alt=""/>}<p>{text||(!photo&&!clip&&l('Что нового?','What’s new?'))}</p></div>
+   <div className="storyPreview">{preview&&<video controls playsInline src={preview} onError={()=>{block(true);setClip(undefined);say(l('Браузер не поддерживает это видео','Unsupported video'))}}/>}{photo&&<img src={photo} alt=""/>}<p>{text||(!photo&&!clip&&<span style={{fontSize:'10cqw'}}>{l('Что нового?','What’s new?')}</span>)}</p></div>
    <div className="flex flex-wrap gap-2 my-3"><PhotoPicker label={photo?l('Заменить','Replace'):l('Добавить фото','Add photo')} onPhoto={url=>{block(false);setClip(undefined);pick(url);say('')}}/>
    <label className="btn-s relative overflow-hidden">{l('Видео','Video')}<input className="absolute inset-0 w-full opacity-0 cursor-pointer" type="file" accept="video/mp4,video/webm,video/quicktime" onChange={e=>{selectClip(e.target.files?.[0]);e.target.value=''}}/></label>
-   {(clip||photo)&&<button className="pill" onClick={()=>{setClip(undefined);pick('')}}>×</button>}</div>
+   {(clip||photo)&&<button className="pill" onClick={()=>{setClip(undefined);pick('');block(false);say('')}} aria-label={l('Убрать файл','Remove file')}>×</button>}</div>
    <textarea className="inp" value={text} placeholder={l('Добавить текст…','Add text…')} maxLength={180} onChange={e=>{if(invalid){block(false);say('')}edit(e.target.value)}}/>
    <p className="hint">{l('24 часа · Видео до 25 МБ · Приватность как в профиле','24h · Video up to 25 MB · Profile privacy applies')}</p>
    {error&&<p role="alert">{error}</p>}
-   <button disabled={invalid||busy||(!text.trim()&&!photo&&!clip)} className="btn-p w-full" onClick={()=>write()}>{l('Опубликовать','Publish')}</button>
+   <button disabled={invalid||busy||(!text.trim()&&!photo&&!clip)} className="btn-p w-full" onClick={()=>write()}>{busy?l("Загрузка…","Uploading…"):l("Опубликовать","Publish")}</button>
   </dialog>
   <dialog ref={viewer} className="viewer9" onCancel={close} onClick={e=>{if(e.target===viewer.current)close()}} onKeyDown={e=>{if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')move(Math.max(0,index-1))}}>
-   <div className="storyPreview">{current?.src&&<video key={current.id} ref={video} autoPlay muted playsInline controls onEnded={next} onPlay={()=>pause(false)} onPause={()=>pause(true)} src={current.src}/>}{current?.photo&&<img alt="" src={'data:image/jpeg;base64,'+current.photo}/>}<p>{current?.caption||error||(!current?'…':'')}</p></div>
+   <div className="storyPreview">{current?.src&&<video key={current.id} ref={video} autoPlay muted playsInline controls onError={()=>say(l("Не удалось воспроизвести видео","Video playback failed"))} onEnded={next} onPlay={()=>pause(false)} onPause={()=>pause(true)} src={current.src}/>}{current?.photo&&<img alt="" src={'data:image/jpeg;base64,'+current.photo}/>}<p>{error||current?.caption||(!current?'…':'')}</p></div>
    {current&&!current.src&&<div key={current.id+String(paused)} className={'progress9 '+(paused?'paused':'')}/>}
    <div className="storyTools">
     {current&&<Link href={'/'+current.number}>#{current.number}</Link>}<small>{index+1}/{seq.length}</small>
     <button onClick={()=>{if(video.current){if(video.current.paused)void video.current.play();else video.current.pause()}else pause(!paused)}}>{paused?'▶':'Ⅱ'}</button>
-    {current?.author===me&&<button onClick={()=>{pause(true);if(confirm(l('Удалить историю?','Delete story?')))write(current.id)}}>{l('Удалить','Delete')}</button>}
+    {current?.author===me&&<button onClick={()=>{if(confirm(l('Удалить историю?','Delete story?'))){pause(true);void write(current.id)}}}>{l('Удалить','Delete')}</button>}
     <button aria-label={l('Закрыть','Close')} onClick={close}>✕</button>
    </div>
    <button className="prev9" disabled={!index} onClick={()=>move(index-1)}>‹</button><button className="next9" onClick={next}>›</button>

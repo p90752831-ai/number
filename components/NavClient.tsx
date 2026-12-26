@@ -44,7 +44,7 @@ export default function NavClient({ number }: { number: number | null }) {
       const total=data.reduce((sum:number,c:{unread:number})=>sum+c.unread,0)
       if(last>=0&&total>last){
         const chat=data.find((x:{unread:number})=>x.unread>0)
-        if(chat&&!location.search.includes(chat.id)){
+        if(chat&&!(location.pathname==='/messages'&&new URLSearchParams(location.search).get('to')===chat.id)){
           popup(chat.id);clearTimeout(hide);hide=setTimeout(()=>popup(''),5200)
         }
       }
@@ -81,8 +81,9 @@ export default function NavClient({ number }: { number: number | null }) {
     document.addEventListener('keydown', k)
     return () => document.removeEventListener('keydown', k)
   }, [open])
-  const cur = (h: string) => (path === h ? 'page' : undefined)
-  const cls = (h: string) => `navlink ${path === h ? 'is-active' : ''}`
+  const activePath=path==='/security'?'/profile/edit':path
+  const cur = (h: string) => (activePath === h ? 'page' : undefined)
+  const cls = (h: string) => `navlink ${activePath === h ? 'is-active' : ''}`
 
   return (
     <>

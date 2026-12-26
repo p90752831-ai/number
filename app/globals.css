@@ -305,3 +305,84 @@ body:has(.frame1,.frame2,.frame3) .identity>img{outline:3px solid rgb(var(--acc)
 @media (min-width:768px) and (max-width:1199px){.side:not(:hover):not(:focus-within) .lbl{white-space:nowrap}}
 
 .side .navlink{min-height:44px;height:auto;padding-block:10px}.side .navlink>.lbl{min-width:0;white-space:normal;overflow-wrap:anywhere}.side nav{flex-shrink:0}.side:not(:hover):not(:focus-within) .navlink>.lbl{min-width:126px}
+
+
+/* Keep page gutters on the shell only. */
+.safety12,.safety12 .card,.safety12 label,.safety12 select,.session12{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.safety12{max-width:36rem}
+.safety12 h1{line-height:1.16;letter-spacing:-.04em;margin-block:16px 24px}
+.safety12 select{cursor:pointer;font-size:15px}
+.session12{border-top:1px solid rgb(var(--line));padding-top:12px}
+.session12 p{font-size:12px;margin-top:5px}
+.unlock12,.key12,.compose12{border-top:1px solid rgb(var(--line));padding:16px;background:rgb(var(--card))}
+.unlock12>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.unlock12 label{font-weight:650;font-size:15px}
+.unlock12 a,.key12 summary{color:rgb(var(--acc));font-weight:600;cursor:pointer;font-size:13px}
+.unlock12 p{font-size:13px;line-height:1.4;margin:5px 0 12px;color:rgb(var(--mut))}
+.unlock12 input,.compose12 textarea{flex:1;min-width:0;font-size:16px}
+.unlock12 button{padding:12px 16px;font-size:14px}
+.key12{font-size:13px;padding:8px 16px;overflow-wrap:anywhere}
+.key12 code{display:block}
+.history{min-height:0}
+.mail .row9>a{overflow:hidden}
+.mail aside .row9>div:last-child{flex-shrink:0}
+.mail section>.row9:first-child{border-bottom:1px solid rgb(var(--line))}
+.mail .checks10{width:12px;margin-left:2px}
+.storyTools a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.storyTools button{flex:none}
+.storyEditor10[open]{display:flex;flex-direction:column;overflow:auto;max-height:94dvh}
+.storyEditor10>*{flex-shrink:0}
+.storyEditor10 .storyPreview{width:min(100%,clamp(98px,calc((94dvh - 337px)*.5625),214px))}
+.storyEditor10 .storyPreview p:only-child:empty{display:none}
+.storyEditor10 .storyPreview p:only-child{font-size:6.4cqw}
+.storyEditor10 .storyPreview p,.viewer9 .storyPreview p{white-space:pre-line}
+.storyEditor10 textarea{font-size:16px;line-height:1.35;height:70px}
+.storyEditor10 .btn-p{position:sticky;bottom:0}
+.storyEditor10 .btn-p:disabled{opacity:1;background:rgb(var(--line));color:rgb(var(--mut))}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:767px){
+ .safety12 .card{padding:17px}
+ .safety12 label{display:grid;grid-template-columns:1fr}
+ .safety12 select,.safety12 .btn-s,.safety12 .btn-p{width:100%!important}
+ .safety12 h1{font-size:22px}
+ .bottom9 nav>*{overflow-wrap:anywhere}
+ .mobileShell:has(.mail.reading) .bottom9,.mobileShell:has(.mail.reading) header.fixed{display:none}
+ body:has(.side) .mobileShell:has(.mail.reading) main{padding:0}
+ .mobileShell .mail.reading{border:none;border-radius:0;height:100dvh;min-height:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+ .unlock12{padding:13px 14px}
+ .unlock12 input{padding:10px 12px}
+ .mail .row9{gap:9px}
+ .storyTools{gap:8px;padding:16px 10px 28px;font-size:13px}
+ .editor9 canvas.round9{width:min(260px,36dvh,100%)}
+ .editor9 canvas{max-height:36dvh}
+}
+@media(max-height:500px){
+ .mail .history{padding:5px 10px}
+ .mail section{overflow:auto}
+ .mail .history{min-height:90px}
+ .unlock12{padding-block:8px}
+ .unlock12 p{margin-block:2px 6px}
+}
+@media(prefers-reduced-motion:reduce){.side,.side .lbl,.btn-p,.btn-s,.pill{transition:none!important}}
+
+
+.securityLink12{display:flex;align-items:center;justify-content:space-between;gap:14px;color:rgb(var(--acc));background:rgb(var(--card));border:1px solid rgb(var(--line));border-radius:16px;padding:14px 16px;font-weight:600;line-height:1.35}
+.securityLink12:hover{border-color:currentColor}
+.edit12 h1,.manage12 h1{overflow-wrap:anywhere}
+input[type="checkbox"]{flex-shrink:0}
+.manage12 .inp,.edit12 .inp{min-width:0;max-width:100%}
+body:has(#more-sheet){overflow:hidden}
+#more-sheet{overscroll-behavior:contain}
+@media(max-width:480px){
+ .edit12 h1{font-size:clamp(22px,6.6vw,28px)}
+ .edit12 .flex:has(>select),.edit12>div:has(>span.text-mut){flex-wrap:wrap}
+ .edit12 .flex:has(>select+input){flex-direction:column}
+ .manage12 li>a{flex-basis:100%}
+ .manage12 li>button{margin-left:auto}
+ .groups9 section.card{padding:16px}
+ .groups9 .row9>a:first-child{flex-basis:100%}
+ .groups9 .row9{gap:8px}
+ .toast10{max-width:calc(100vw - 32px);overflow-wrap:anywhere}
+}
+
+
