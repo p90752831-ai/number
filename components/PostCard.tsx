@@ -10,7 +10,7 @@ import Avatar from './Avatar'
 
 const SEL = '*, profiles(number,name,avatar_url)'
 
-export default function PostCard({ post, me, canManage = false, onDelete, onSaved }: { post: Post; me: string | null; canManage?: boolean; onDelete: (id: string) => void; onSaved: (id: string, body: string) => void }) {
+export default function PostCard({ children,post, me, canManage = false, onDelete, onSaved }: { children?:React.ReactNode;post: Post; me: string | null; canManage?: boolean; onDelete: (id: string) => void; onSaved: (id: string, body: string) => void }) {
   const { t, lang } = useI18n()
   const sb = createClient()
   const own = me === post.user_id || canManage
@@ -76,6 +76,7 @@ export default function PostCard({ post, me, canManage = false, onDelete, onSave
       ) : post.body && <p className="mt-3 whitespace-pre-wrap break-words">{post.body}</p>}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {post.image_url && <PostImage src={post.image_url} alt="" loading="lazy" className="mt-3 max-h-[28rem] w-full rounded-2xl object-cover" />}
+      {children}
       <button onClick={toggle} className="mt-3 text-sm text-mut hover:text-fg" aria-expanded={open}>{open ? t('comments.hide') : t('comments.title')}</button>
       {open && (
         <div className="mt-3 flex flex-col gap-3">

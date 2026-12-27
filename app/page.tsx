@@ -16,18 +16,14 @@ export default async function Home() {
     data: { user },
   } = await sb.auth.getUser()
   if (user) {
-    const { data } = await sb
-      .from('profiles')
-      .select('number')
-      .eq('id', user.id)
-      .maybeSingle()
-    const mine = (data as { number: number } | null)?.number ?? null
-    const { data: ms } = await sb
-      .from('community_members')
-      .select('community_id')
-      .eq('user_id', user.id)
-    const cids = (ms ?? []).map((m: { community_id: string }) => m.community_id)
-    const {data:joined}=await sb.from('follows').select('following').eq('follower',user.id).eq('relation_type','community').eq('status','accepted')
+    const [{data},{data:ms},{data:joined},{data:discovery}]=await Promise.all([
+      sb.from('profiles').select('number').eq('id',user.id).maybeSingle(),
+      sb.from('community_members').select('community_id').eq('user_id',user.id),
+      sb.from('follows').select('following').eq('follower',user.id).eq('relation_type','community').eq('status','accepted'),
+      sb.rpc('number_discovery')
+    ])
+    const mine=data?.number??null
+    const cids=(ms??[]).map((m:{community_id:string})=>m.community_id)
     for(const row of joined||[])if(!cids.includes(row.following))cids.push(row.following)
     const { data: cs } = cids.length
       ? await sb
@@ -35,11 +31,11 @@ export default async function Home() {
           .select('id,number,name,avatar_url')
           .in('id', cids)
       : { data: [] as Person[] }
-    const { data: discovery } = await sb.rpc('number_discovery')
+
     const communities = (cs ?? []) as Person[]
     return (
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
-        <Stories me={user.id}/><Link className="pill self-start" href="/club">✦ {t("nav.club")} ↗</Link>
+        <Stories me={user.id}/><div className="flex flex-wrap gap-2"><Link className="pill" href="/market">{t("nav.market")} ↗</Link><Link className="pill self-start" href="/club">✦ {t("nav.club")} ↗</Link></div>
         <section>
           {mine !== null && <Hub key={user.id} id={user.id} n={mine} own logged />}
           <div className="mt-5 flex flex-wrap gap-2">

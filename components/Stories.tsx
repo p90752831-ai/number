@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
 import {createClient} from '@/lib/supabase/client'
+import StoryFeedback from './StoryFeedback'
 import Avatar from './Avatar'
 import PhotoPicker from './PhotoPicker'
 import {useI18n} from './I18nProvider'
@@ -73,7 +74,7 @@ export default function Stories({me,owner}:{me:string;owner?:string}){
  const unique=items.filter((s,i)=>items.findIndex(v=>v.author===s.author)===i)
  if(owner&&owner!==me&&!items.length)return null
  return <section className="stories9">
-  <div className="strip9">
+  {items.some(i=>i.author!==me)&&<small className="text-mut">Автор видит, кто посмотрел историю</small>}<div className="strip9">
    {(!owner||me===owner)&&<button onClick={()=>{say('');create.current?.showModal()}}><span className="add9">+</span>{l('История','Add story')}</button>}
    {unique.map(s=><button key={s.author} onClick={()=>{list(unique.slice(unique.indexOf(s)).flatMap(u=>items.filter(x=>x.author===u.author).reverse()));move(0);viewer.current?.showModal()}}>
     <span><Avatar url={s.avatar_url} size={56}/></span>{s.author===me?l('Моя','Mine'):s.name||'#'+s.number}</button>)}
@@ -99,6 +100,7 @@ export default function Stories({me,owner}:{me:string;owner?:string}){
     {current?.author===me&&<button onClick={()=>{if(confirm(l('Удалить историю?','Delete story?'))){pause(true);void write(current.id)}}}>{l('Удалить','Delete')}</button>}
     <button aria-label={l('Закрыть','Close')} onClick={close}>✕</button>
    </div>
+   {current&&<StoryFeedback key={current.id} item={current.id} author={current.author} own={current.author===me} stop={()=>{pause(true);video.current?.pause()}}/>}
    <button className="prev9" disabled={!index} onClick={()=>move(index-1)}>‹</button><button className="next9" onClick={next}>›</button>
   </dialog>
  </section>

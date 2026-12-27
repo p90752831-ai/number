@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import Stories from '@/components/Stories'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -10,7 +11,7 @@ import type { Post } from '@/lib/types'
 export const dynamic = 'force-dynamic'
 
 export default async function Feed() {
-  const { t } = await getT()
+  const { t,lang } = await getT()
   const sb = await createClient()
   const { data: { user } } = await sb.auth.getUser()
   if (!user) redirect('/login')
@@ -21,6 +22,7 @@ export default async function Feed() {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <h1 className="text-4xl font-bold tracking-tight">{t('nav.feed')}</h1>
+      <div className="flex flex-wrap gap-2"><Link className="pill" href="/saved">{lang==='ru'?'Сохранённое':'Saved'} ↗</Link><Link className="pill" href="/market">{t('nav.market')} ↗</Link></div>
       <Stories me={user.id}/>
       <Composer me={user.id} />
       <PostList initial={(ps ?? []) as Post[]} userIds={ids} me={user.id} empty={t('feed.empty')} />

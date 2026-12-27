@@ -19,8 +19,20 @@ export default function Messenger({peer,me}:{peer:Person|null;me:string}){
  const [draft,edit]=useState(''),[search,find]=useState(''),[err,say]=useState(''),[loading,load]=useState(true)
  const refresh=useRef(()=>{}), box=useRef<HTMLDivElement>(null),read=useRef(0), bottom=useRef(true)
 
+ const [needle,query]=useState('')
+ const [match,index]=useState(0)
+ const matches=useRef<HTMLElement[]>([])
+ function locate(text:string){
+  query(text);index(0)
+  matches.current=Array.from(box.current?.querySelectorAll<HTMLElement>('.bubble')||[]).filter(el=>{
+    el.classList.remove('match13')
+    return text.trim()&&el.innerText.toLowerCase().includes(text.toLowerCase())
+  })
+  for(const el of matches.current)el.classList.add('match13')
+  matches.current[0]?.scrollIntoView({block:'center'})
+ }
  const [chat,setChat]=useState<Channel>()
- const unlocked=useCallback((id:number)=>{read.current=Math.max(read.current,id);const el=box.current;if(el&&bottom.current)el.scrollTop=el.scrollHeight},[])
+ const unlocked=useCallback((id:number)=>{if(id>read.current){read.current=id;requestAnimationFrame(()=>refresh.current())}const el=box.current;if(el&&bottom.current)el.scrollTop=el.scrollHeight},[])
  const first=useRef(true)
  const [ready,allow]=useState(false)
  const sb=createClient()
@@ -33,6 +45,7 @@ export default function Messenger({peer,me}:{peer:Person|null;me:string}){
    if(active){again=true;return}
    active=true
    try{
+    const chats=sb.rpc('number_chats').then(r=>r)
     if(peer){
      const {data,error}=await sb.rpc('number_thread',{other_id:peer.id,seen:bottom.current&&document.hasFocus()&&read.current?read.current:null})
      if(!live)return
@@ -40,21 +53,21 @@ export default function Messenger({peer,me}:{peer:Person|null;me:string}){
      allow(true);say(old=>old===l('Нет связи. Пробуем снова…','Reconnecting…')||old===l('Диалог недоступен','Chat unavailable')?'':old)
      const rows:Line[]=data.items
      const incoming=rows.filter(x=>!x.mine).pop()
-     if(incoming&&!incoming.body.startsWith('N11:'))read.current=incoming.id
+     if(incoming&&!incoming.body.startsWith('N11:'))unlocked(incoming.id)
      if(!rows.length)setLines([])
      mark(data.seen)
      if(first.current){older(rows.length===40);first.current=false}
      setLines(prev=>{if(prev.at(-1)?.id===rows.at(-1)?.id)return prev
        return [...prev.filter(x=>x.id<rows[0]?.id),...rows]})
     }
-    const {data,error}=await sb.rpc('number_chats')
+    const {data,error}=await chats
     if(live){if(error)say(l('Не удалось загрузить диалоги','Chats unavailable'));else setChats(data)}
    }finally{active=false;if(live)load(false);if(again){again=false;void poll()}}
   }
   refresh.current=poll
   void poll()
   window.addEventListener('number-refresh',poll)
-  const timer=setInterval(poll,4000)
+  const timer=setInterval(poll,12000)
   document.addEventListener('visibilitychange',poll)
   return ()=>{live=false;window.removeEventListener('number-refresh',poll);clearInterval(timer);document.removeEventListener('visibilitychange',poll)}
  },[peer?.id])
@@ -99,14 +112,15 @@ export default function Messenger({peer,me}:{peer:Person|null;me:string}){
    {!peer&&err&&<p role="alert">{err}</p>}
    {visible.map(x=><Link className={'row9 '+(x.id===peer?.id?'current':'')} key={x.id} href={'/messages?to='+x.id}>
     <Avatar url={x.avatar_url} size={44}/><div className="min-w-0 flex-1"><b className="block truncate">{x.name||'#'+x.number}</b><p className="truncate text-mut text-sm">{x.body.startsWith('N11:')?'🔒 Зашифровано':x.body}</p></div>
-    <div className="text-right"><small>{time(x.stamp)}</small>{x.unread>0&&<strong>{x.unread}</strong>}</div>
+    <div className="text-right">{chat&&<button className="quote13" title="Ответить цитатой" onClick={e=>{const el=e.currentTarget.parentElement;if(!el)return;const excerpt=Array.from(el.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim().slice(0,100);if(excerpt){edit(prev=>('› '+excerpt+'\n'+prev).slice(0,500));field.current?.focus()}}}>↩</button>}<small>{time(x.stamp)}</small>{x.unread>0&&<strong>{x.unread}</strong>}</div>
    </Link>)}
   </aside>
   {peer?<section>
    <div className="row9"><Link className="text-2xl md:hidden" href="/messages" aria-label={l('Назад','Back')}>←</Link>
     <Link className="flex gap-3 items-center min-w-0" href={'/'+peer.number}><Avatar url={peer.avatar_url}/><b className="truncate">{peer.name} #{peer.number}</b></Link>
    </div>
-   {chat&&<details className="key12"><summary>{l('Сквозное шифрование','End-to-end encryption')}</summary>{l('Сверьте отпечаток ключа собеседника по другому каналу','Verify this fingerprint independently')}<code>{chat.fingerprint}</code></details>}
+   {chat&&<details className="key12" onToggle={e=>{if(!e.currentTarget.open)locate("")}}><summary>{l('Поиск и шифрование','Search and encryption')}</summary>
+    <div className="my-2 flex items-center gap-2"><input className="inp min-w-0" value={needle} placeholder="Поиск в загруженных" onChange={e=>locate(e.target.value)}/><button className="pill" disabled={!matches.current.length} onClick={()=>{const next=(match+1)%matches.current.length;index(next);matches.current[next]?.scrollIntoView({block:'center'})}}>{matches.current.length?match+1:0}/{matches.current.length} ↓</button></div>{l('Сверьте отпечаток ключа собеседника по другому каналу','Verify this fingerprint independently')}<code>{chat.fingerprint}</code></details>}
    <div className="history" ref={box} onScroll={e=>{const el=e.currentTarget;bottom.current=el.scrollHeight-el.scrollTop-el.clientHeight<60}}>
     {more&&<button className="pill self-center" onClick={history} disabled={busy}>{l('Показать ещё','Load earlier')}</button>}
     {!loading&&!lines.length&&ready&&<p className="hint">{l('Здесь пока нет сообщений.','Say hello!')}</p>}

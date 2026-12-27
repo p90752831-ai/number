@@ -39,26 +39,26 @@ export default function NavClient({ number }: { number: number | null }) {
     let live=true,last=-1,sequence=0,channel:ReturnType<typeof sb.channel>|undefined,hide:ReturnType<typeof setTimeout>
     const update=async()=>{
       const key=++sequence
-      const {data}=await sb.rpc('number_chats')
+      const {data}=await sb.rpc('number_unread')
       if(!live||key!==sequence||!data)return
-      const total=data.reduce((sum:number,c:{unread:number})=>sum+c.unread,0)
+      const total=Number(data.total)
       if(last>=0&&total>last){
-        const chat=data.find((x:{unread:number})=>x.unread>0)
+        const chat=data.peer?{id:data.peer}:null
         if(chat&&!(location.pathname==='/messages'&&new URLSearchParams(location.search).get('to')===chat.id)){
           popup(chat.id);clearTimeout(hide);hide=setTimeout(()=>popup(''),5200)
         }
       }
       last=total;count(total)
     }
-    const refresh=()=>{update();window.dispatchEvent(new Event('number-refresh'))}
+    const refresh=()=>{if(document.hidden)return;update();window.dispatchEvent(new Event('number-refresh'))}
     update()
     sb.auth.getUser().then(({data:{user}})=>{
       if(!live||!user)return
       channel=sb.channel('number-inbox-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'number_signal',filter:'uid=eq.'+user.id},refresh).subscribe(status=>{if(status==='SUBSCRIBED')refresh()})
     })
-    const timer=setInterval(()=>{if(!document.hidden)update()},5000)
-    window.addEventListener('focus',refresh)
-    return()=>{live=false;clearTimeout(hide);clearInterval(timer);window.removeEventListener('focus',refresh);if(channel)sb.removeChannel(channel)}
+    const timer=setInterval(()=>{if(!document.hidden)update()},20000)
+    document.addEventListener('visibilitychange',refresh);window.addEventListener('focus',refresh)
+    return()=>{live=false;clearTimeout(hide);clearInterval(timer);document.removeEventListener('visibilitychange',refresh);window.removeEventListener('focus',refresh);if(channel)sb.removeChannel(channel)}
   },[])
   const badge=(href:string)=>href==='/messages'&&unread>0?<span className="badge9">{unread>99?'99+':unread}</span>:null
   const main = [
@@ -68,6 +68,7 @@ export default function NavClient({ number }: { number: number | null }) {
     { href: me, k: 'nav.profile', icon: 'user' },
   ]
   const extra = [
+    {href:'/market',k:'nav.market',icon:'store'},
     { href: '/search', k: 'nav.search', icon: 'search' },
     { href: '/dashboard', k: 'nav.mynumber', icon: 'hash' },
     { href: '/club', k: 'nav.club', icon: 'hash' },

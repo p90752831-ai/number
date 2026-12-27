@@ -1,5 +1,5 @@
 'use client'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useI18n } from './I18nProvider'
@@ -12,6 +12,17 @@ export default function Composer({ me }: { me: string }) {
   const router = useRouter()
   const area = useRef<HTMLTextAreaElement>(null)
   const [body, setBody] = useState('')
+  const [draftKey,key]=useState('')
+  useEffect(()=>{
+    let live=true
+    sb.auth.getSession().then(({data})=>{
+      if(!live||!data.session)return
+      const k='draft:'+data.session.user.id+':'+me
+      try{setBody(prev=>prev||sessionStorage.getItem(k)||'');key(k)}catch{}
+    })
+    return ()=>{live=false}
+  },[me])
+  useEffect(()=>{if(!draftKey)return;try{if(body)sessionStorage.setItem(draftKey,body);else sessionStorage.removeItem(draftKey)}catch{}},[body,draftKey])
   const [file, setFile] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -39,6 +50,7 @@ export default function Composer({ me }: { me: string }) {
     const { error } = await sb.from('posts').insert({ user_id: me, body: body.trim(), image_url })
     setBusy(false)
     if (error) return setErr(t('composer.err', { m: error.message }))
+    try{sessionStorage.removeItem(draftKey)}catch{}
     setBody(''); setFile(null); if (area.current) area.current.style.height = 'auto'
     router.refresh()
   }
